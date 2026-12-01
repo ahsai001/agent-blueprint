@@ -77,27 +77,17 @@ function validate_readonly_sql($sql) {
     return true;
 }
 
-// 3. Central MySQL Connection Helper (local first, fallback to remote api.syshab.com)
+// 3. Central MySQL Connection Helper (api.syshab.com read-only user)
 function connect_central_mysql() {
-    $candidates = [
-        ['host' => '127.0.0.1', 'user' => 'admin', 'pass' => 'admQwerty654#@!', 'port' => 30600],
-        ['host' => 'api.syshab.com', 'user' => 'aireader', 'pass' => 'Qwerty654#@!', 'port' => 30600],
-    ];
-
-    $lastError = 'Unknown error';
-    foreach ($candidates as $cfg) {
-        $mysql = mysqli_init();
-        if (!$mysql) {
-            continue;
-        }
-        $mysql->options(MYSQLI_OPT_CONNECT_TIMEOUT, 4);
-        if (@$mysql->real_connect($cfg['host'], $cfg['user'], $cfg['pass'], 'syshabapi', $cfg['port'])) {
-            return $mysql;
-        }
-        $lastError = $mysql->connect_error ?: $lastError;
+    $mysql = mysqli_init();
+    if (!$mysql) {
+        throw new Exception("Failed to initialize mysqli.");
     }
-
-    throw new Exception("Failed to connect to central syshabapi registry: {$lastError}");
+    $mysql->options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+    if (!@$mysql->real_connect('api.syshab.com', 'aireader', 'Qwerty654#@!', 'syshabapi', 30600)) {
+        throw new Exception("Failed to connect to central syshabapi registry: " . $mysql->connect_error);
+    }
+    return $mysql;
 }
 
 function fetch_registry_dbs($status = 'all') {
