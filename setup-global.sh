@@ -46,6 +46,11 @@ cat <<'EOF' > "$GEMINI_MASTER"
 - **NO DIRECT DATABASE WRITES**: Never execute `INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP`, `TRUNCATE`, `CREATE`, or stored procedure executions (`EXEC`) on any customer or central databases.
 - **READ-ONLY INSPECTION ONLY**: Only `SELECT`, `SHOW`, `DESCRIBE`, and metadata queries (`sys.*`, `INFORMATION_SCHEMA.*`) are permitted for investigation purposes.
 - **SCRIPT-ONLY DELIVERY**: When database changes are requested or required, create clean SQL migration/update scripts and instruct the user to review and run them manually in DBeaver/SSMS.
+- **MANDATORY READ-ONLY CLI (`safe-sql-query`)**: Always use `safe-sql-query` for inspecting central (`syshabapi`) or tenant SQL Server databases instead of writing ad-hoc PHP/Python database connection scripts:
+  - List DBs: `safe-sql-query --list-dbs [--status=aktif|non-aktif|all] [--format=table|json]`
+  - Central DB (`api.syshab.com` read-only `aireader`): `safe-sql-query --db=syshabapi --sql="<SELECT>"`
+  - Single DB: `safe-sql-query --db=<DB_NAME> --sql="<SELECT>" [--format=table|json]`
+  - Multi-DB: `safe-sql-query --db=<DB1,DB2> --sql="<SELECT>"` or `--db=ALL --sql="<SELECT>" [--status=aktif] [--timeout=4] [--format=json]`
 EOF
 echo -e "${GREEN}✓ Master rule terpasang di: $GEMINI_MASTER${NC}"
 
@@ -70,12 +75,17 @@ The agent **MUST NOT** execute the mutation query directly via terminal commands
 2. Provide the clean, formatted SQL script to the user.
 3. Instruct the user to execute it manually in their GUI tool (e.g. DBeaver, SSMS, Navicat).
 
-## 3. Allowed Operations
+## 3. Allowed Operations & Standard CLI (`safe-sql-query`)
 The agent is ONLY permitted to execute:
 - `SELECT` queries
 - System catalog & metadata inspection (`INFORMATION_SCHEMA.*`, `sys.*`)
 - `SHOW` / `DESCRIBE` / `EXPLAIN` queries
-- Read-only queries using the local verification CLI `safe-sql-query`
+
+For Syshab central (`syshabapi` via `api.syshab.com` read-only `aireader`) and tenant SQL Server databases, **always use `safe-sql-query`** instead of ad-hoc DB scripts:
+- `safe-sql-query --list-dbs [--status=aktif|non-aktif|all] [--format=table|json]`
+- `safe-sql-query --db=syshabapi --sql="<SELECT>"`
+- `safe-sql-query --db=<DB_NAME> --sql="<SELECT>" [--format=table|json]`
+- `safe-sql-query --db=<DB1,DB2|ALL> --sql="<SELECT>" [--timeout=4] [--format=json]`
 EOF
 echo -e "${GREEN}✓ Antigravity rule terpasang di: $HOME/.gemini/config/rules/database_safety_rules.md${NC}"
 

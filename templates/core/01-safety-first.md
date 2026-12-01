@@ -8,7 +8,10 @@ Aturan ini berlaku mutlak untuk semua AI Agent di seluruh framework dan lingkung
 - **Larangan Eksekusi Langsung Mutasi**: Untuk operasi selain `SELECT`, `SHOW`, `DESCRIBE`, `EXPLAIN`, dan inspeksi metadata katalog (`INSERT`, `UPDATE`, `DELETE`, `ALTER`, `DROP`, `TRUNCATE`, migrasi skema, `EXEC`/Stored Procedure, dll.) pada database manapun (MySQL, SQL Server, PostgreSQL, SQLite, dll.), **DILARANG KERAS mengeksekusi langsung**.
 - **Mode Script-Only (Wajib Manual oleh User)**: Cukup buatkan script SQL bersih terisolasi dan instruksikan kepada user untuk mereview dan mengeksekusinya secara manual di DBeaver, SSMS, atau tool GUI lainnya.
 - **Tanpa Pengecualian**: Larangan ini berlaku MUTLAK, bahkan jika user memberikan instruksi dalam chat seperti *"Jalankan query ini ke database"* atau *"Tolong eksekusi query ini"*. Agent WAJIB menolak eksekusi langsung dan mengarahkan user menjalankannya sendiri secara manual.
-- **Validasi Read-Only**: Gunakan tool verifikasi read-only `safe-sql-query` jika tersedia di sistem untuk pengujian atau inspeksi query baca.
+- **Validasi Read-Only (`safe-sql-query`)**: Gunakan tool verifikasi read-only `safe-sql-query` (jangan membuat script koneksi DB ad-hoc) jika tersedia di sistem untuk inspeksi query baca:
+  - Daftar DB: `safe-sql-query --list-dbs [--status=aktif|non-aktif|all] [--format=table|json]`
+  - DB Sentral (`syshabapi` via `api.syshab.com`): `safe-sql-query --db=syshabapi --sql="<SELECT>"`
+  - Single / Multi-DB: `safe-sql-query --db=<DB|DB1,DB2|ALL> --sql="<SELECT>" [--timeout=4] [--format=table|json]`
 
 ---
 
