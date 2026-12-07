@@ -75,3 +75,14 @@ flutter analyze
 # 3. Unit test (jika ada)
 flutter test
 ```
+
+---
+
+### 8. Versioning & Release Policy (`major.minor.patch+buildnumber`)
+- **Dilarang Auto-Bump Versi**: Agent **DILARANG** menaikkan versi aplikasi secara otomatis; tunggu instruksi eksplisit dari user sebelum melakukan bump version / release.
+- **Kaidah Penomoran (`major.minor.patch+buildnumber`)**:
+  1. `buildnumber`: naik `1` setiap kali build baru.
+  2. `patch`: naik sejumlah *patching* / *bug fixing* yang terjadi sejak release terakhir.
+  3. `minor`: naik sejumlah fitur baru yang ditambahkan.
+  4. `major`: naik jika ada perubahan besar (misal perubahan arsitektur atau *breaking change*).
+- **File Release**: Saat user menginstruksikan naikkan versi, perbarui `pubspec.yaml` (`version:`) dan file changelog/history aplikasi (jika tersedia).
