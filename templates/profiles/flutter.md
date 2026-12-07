@@ -63,9 +63,12 @@ Front End bertanggung jawab penuh atas seluruh formatting tampilan data angka da
 
 ---
 
-### 7. Verification Commands (Quality Gate)
+### 7. Verification Commands & FVM (Quality Gate)
+- **Wajib FVM jika terkonfigurasi**: Jika project memiliki `.fvmrc` atau folder `.fvm/`, **WAJIB** menjalankan perintah melalui `fvm` (`fvm flutter ...`, `fvm dart ...`) agar versi Flutter/Dart SDK konsisten dengan project.
+
 Sebelum menyatakan fitur selesai:
 ```bash
+# Gunakan prefix `fvm ` jika project memakai FVM (.fvmrc / .fvm/)
 # 1. Format code
 flutter format lib/ test/
 

@@ -120,12 +120,20 @@ if [ "${SKIP_STATIC_CHECK:-0}" != "1" ] && [ -n "$STAGED_CODE_FILES" ]; then
         fi
     fi
 
-    # Dart / Flutter: dart analyze pada staged .dart files
+    # Dart / Flutter: dart analyze pada staged .dart files (pakai fvm jika tersedia)
     DART_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.dart$" || true)
-    if [ -n "$DART_FILES" ] && command -v dart > /dev/null 2>&1; then
-        echo -e "${BLUE}🔎 Menjalankan dart analyze pada staged Dart files...${NC}"
-        # shellcheck disable=SC2086
-        dart analyze --fatal-infos=false $DART_FILES
+    if [ -n "$DART_FILES" ]; then
+        DART_ANALYZE_CMD=""
+        if { [ -f ".fvmrc" ] || [ -d ".fvm" ]; } && command -v fvm > /dev/null 2>&1; then
+            DART_ANALYZE_CMD="fvm dart"
+        elif command -v dart > /dev/null 2>&1; then
+            DART_ANALYZE_CMD="dart"
+        fi
+        if [ -n "$DART_ANALYZE_CMD" ]; then
+            echo -e "${BLUE}🔎 Menjalankan ${DART_ANALYZE_CMD} analyze pada staged Dart files...${NC}"
+            # shellcheck disable=SC2086
+            $DART_ANALYZE_CMD analyze $DART_FILES
+        fi
     fi
 
     # TypeScript / JavaScript: tsc --noEmit & eslint jika lokal terpasang
