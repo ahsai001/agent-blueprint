@@ -41,3 +41,14 @@ Sebelum memberitahu user bahwa tugas telah selesai, agent WAJIB memverifikasi:
 2. **Import Integrity**: Tidak ada import yang melanggar arsitektur satu arah.
 3. **No Unused Code**: Tidak meninggalkan baris debug (`console.log`, `var_dump`, `print`, `dd()`).
 4. **Git Status Review**: Periksa `git status` dan `git diff` untuk memastikan hanya file yang relevan yang tersentuh.
+
+---
+
+### 5. Versioning & Release Policy (`major.minor.patch[+buildnumber]`)
+- **Dilarang Auto-Bump Versi**: Agent **DILARANG** menaikkan versi aplikasi/release secara otomatis; tunggu instruksi eksplisit dari user sebelum melakukan bump version atau release.
+- **Kaidah Penomoran**:
+  1. `buildnumber` *(jika platform mendukung, misal mobile/Flutter)*: naik `1` setiap kali build baru.
+  2. `patch`: naik sejumlah *patching* / *bug fixing* yang terjadi sejak release terakhir.
+  3. `minor`: naik sejumlah fitur baru yang ditambahkan.
+  4. `major`: naik jika ada perubahan besar (misal perubahan arsitektur atau *breaking change*).
+- **Sinkronisasi File Release**: Saat user menginstruksikan naikkan versi, perbarui file versi project sesuai stack (misalnya `pubspec.yaml` + changelog di Flutter, `package.json` di Node.js, `pyproject.toml` di Python, `*.csproj` di .NET, atau config/changelog/Git tag di PHP/Go).
