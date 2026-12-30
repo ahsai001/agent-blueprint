@@ -1,0 +1,516 @@
+#!/usr/bin/env php
+<?php
+/**
+ * safe-sql-query
+ * Read-Only SQL Query Runner & Validator for Antigravity & Developers.
+ * Prevents any accidental or automated database mutations.
+ */
+
+// 1. Argument parsing
+$options = getopt("", ["db:", "sql:", "format::", "list-dbs", "status::", "timeout::", "concurrency::", "_worker", "help"]);
+
+function print_usage() {
+    echo "Usage:\n";
+    echo "  safe-sql-query --db=<DB_NAME|DB1,DB2|ALL> --sql=\"<SELECT_QUERY>\" [--format=json|table] [--timeout=5] [--concurrency=8]\n";
+    echo "  safe-sql-query --list-dbs [--status=aktif|non-aktif|all] [--format=json|table]\n\n";
+    echo "Examples:\n";
+    echo "  safe-sql-query --list-dbs\n";
+    echo "  safe-sql-query --db=CENTRAL --sql=\"SELECT COUNT(*) AS total FROM client_db\"\n";
+    echo "  safe-sql-query --db=TENANT_A --sql=\"SELECT TOP 5 * FROM users\"\n";
+    echo "  safe-sql-query --db=TENANT_A,TENANT_B --sql=\"SELECT id, name FROM items\"\n";
+    echo "  safe-sql-query --db=ALL --sql=\"SELECT COUNT(*) AS total FROM orders\" --timeout=5 --format=json\n";
+}
+
+// 2. Strict Read-Only Security Validation
+function validate_readonly_sql($sql) {
+    // Remove comments
+    $clean = preg_replace('/--.*$/m', '', $sql);
+    $clean = preg_replace('/\/\*.*?\*\//s', '', $clean);
+    $clean = trim($clean);
+
+    if (empty($clean)) {
+        return "Query is empty.";
+    }
+
+    // Must start with read-only keywords
+    if (!preg_match('/^(SELECT|WITH|SHOW|DESCRIBE|DESC|EXPLAIN)\b/i', $clean)) {
+        return "BLOCKED: Query must start with SELECT, WITH, SHOW, DESCRIBE, or EXPLAIN.";
+    }
+
+    // Forbidden mutating keywords
+    $forbiddenPatterns = [
+        '/\bINSERT\b/i' => 'INSERT',
+        '/\bUPDATE\b/i' => 'UPDATE',
+        '/\bDELETE\b/i' => 'DELETE',
+        '/\bDROP\b/i' => 'DROP',
+        '/\bALTER\b/i' => 'ALTER',
+        '/\bTRUNCATE\b/i' => 'TRUNCATE',
+        '/\bCREATE\b/i' => 'CREATE',
+        '/\bRENAME\b/i' => 'RENAME',
+        '/\bREPLACE\b/i' => 'REPLACE',
+        '/\bMERGE\b/i' => 'MERGE',
+        '/\bEXEC\b/i' => 'EXEC',
+        '/\bEXECUTE\b/i' => 'EXECUTE',
+        '/\bGRANT\b/i' => 'GRANT',
+        '/\bREVOKE\b/i' => 'REVOKE',
+        '/\bBACKUP\b/i' => 'BACKUP',
+        '/\bRESTORE\b/i' => 'RESTORE',
+        '/\bDBCC\b/i' => 'DBCC',
+        '/\bINTO\b/i' => 'INTO (SELECT INTO prohibited)',
+    ];
+
+    foreach ($forbiddenPatterns as $pattern => $keyword) {
+        if (preg_match($pattern, $clean)) {
+            return "BLOCKED: Mutation keyword detected: '{$keyword}'. Only read-only operations are permitted.";
+        }
+    }
+
+    return true;
+}
+
+// 3. Central MySQL Connection Helper (configured via environment variables)
+function connect_central_mysql() {
+    $host = getenv('SAFE_SQL_REGISTRY_HOST') ?: '';
+    $user = getenv('SAFE_SQL_REGISTRY_USER') ?: '';
+    $pass = getenv('SAFE_SQL_REGISTRY_PASS') ?: '';
+    $db   = getenv('SAFE_SQL_REGISTRY_DB') ?: '';
+    $port = (int)(getenv('SAFE_SQL_REGISTRY_PORT') ?: 3306);
+
+    if ($host === '' || $user === '' || $db === '') {
+        throw new Exception("Central registry is not configured. Set SAFE_SQL_REGISTRY_HOST, SAFE_SQL_REGISTRY_USER, SAFE_SQL_REGISTRY_PASS, SAFE_SQL_REGISTRY_DB (and optional SAFE_SQL_REGISTRY_PORT).");
+    }
+
+    $mysql = mysqli_init();
+    if (!$mysql) {
+        throw new Exception("Failed to initialize mysqli.");
+    }
+    $mysql->options(MYSQLI_OPT_CONNECT_TIMEOUT, 5);
+    if (!@$mysql->real_connect($host, $user, $pass, $db, $port)) {
+        throw new Exception("Failed to connect to central registry: " . $mysql->connect_error);
+    }
+    return $mysql;
+}
+
+function fetch_registry_dbs($status = 'all') {
+    $mysql = connect_central_mysql();
+    $sql = "SELECT id, database_name, company_name, status, dbdriver, hostname, username, password FROM client_db";
+    if ($status === 'aktif' || $status === 'non-aktif') {
+        $escaped = $mysql->real_escape_string($status);
+        $sql .= " WHERE status = '{$escaped}'";
+    }
+    $stmt = $mysql->query($sql);
+    if (!$stmt) {
+        throw new Exception("Failed to query client_db: " . $mysql->error);
+    }
+
+    $dbs = [];
+    while ($row = $stmt->fetch_assoc()) {
+        $dbName = base64_decode($row['database_name']);
+        $dbs[] = [
+            'id' => $row['id'],
+            'dbname' => $dbName,
+            'company' => $row['company_name'] ?? '',
+            'status' => $row['status'] ?? '',
+            'driver' => $row['dbdriver'] ?? '',
+            'host' => base64_decode($row['hostname']),
+            'port' => 1433,
+            'user' => base64_decode($row['username']),
+            'pass' => base64_decode($row['password']),
+        ];
+    }
+    $mysql->close();
+    return $dbs;
+}
+
+function execute_readonly_query($creds, $rawSql, $timeout = 10) {
+    if ($creds['driver'] === 'mysql') {
+        $mysqli = connect_central_mysql();
+        @$mysqli->query("SET SESSION TRANSACTION READ ONLY");
+        $res = $mysqli->query($rawSql);
+        if (!$res) {
+            $err = $mysqli->error;
+            $mysqli->close();
+            throw new Exception("MySQL query error: {$err}");
+        }
+        $rows = $res->fetch_all(MYSQLI_ASSOC);
+        $mysqli->close();
+        return $rows;
+    }
+
+    $dsn = "dblib:host={$creds['host']}:{$creds['port']};dbname={$creds['dbname']}";
+    $pdoOpts = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_TIMEOUT => $timeout
+    ];
+    if (defined('PDO::DBLIB_ATTR_QUERY_TIMEOUT')) {
+        $pdoOpts[PDO::DBLIB_ATTR_QUERY_TIMEOUT] = $timeout;
+    }
+    $pdo = new PDO($dsn, $creds['user'], $creds['pass'], $pdoOpts);
+
+    // Extra Defense: Start transaction and always rollback
+    try {
+        $pdo->beginTransaction();
+        $stmt = $pdo->query($rawSql);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        return $results;
+    } catch (Exception $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+}
+
+// Internal subprocess worker mode (enforces hard OS-level timeout against hanging FreeTDS handshakes)
+if (isset($options['_worker'])) {
+    $rawInput = stream_get_contents(STDIN);
+    $payload = json_decode($rawInput, true);
+    if (!is_array($payload) || empty($payload['creds']) || !isset($payload['sql'])) {
+        echo json_encode(['status' => 'error', 'error' => 'Invalid worker payload']);
+        exit(1);
+    }
+
+    $validation = validate_readonly_sql($payload['sql']);
+    if ($validation !== true) {
+        echo json_encode(['status' => 'error', 'error' => '[SECURITY ERROR] ' . $validation]);
+        exit(2);
+    }
+
+    try {
+        $rows = execute_readonly_query($payload['creds'], $payload['sql'], (int)($payload['timeout'] ?? 5));
+        echo json_encode(['status' => 'ok', 'rows' => $rows], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit(0);
+    } catch (Exception $e) {
+        echo json_encode(['status' => 'error', 'error' => $e->getMessage()], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        exit(0);
+    }
+}
+
+// Run one or more DB queries in bounded parallel child processes with hard SIGKILL timeout
+function run_queries_with_hard_timeout($targets, $rawSql, $timeout, $concurrency = 8) {
+    $workerCmd = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . ' --_worker';
+    $descriptors = [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ];
+
+    $queue = [];
+    $results = [];
+    foreach ($targets as $idx => $t) {
+        if (!empty($t['not_found'])) {
+            $results[$idx] = [
+                'status' => 'error',
+                'error' => "Database '{$t['dbname']}' not found in client_db registry."
+            ];
+        } else {
+            $queue[] = ['idx' => $idx, 'target' => $t];
+        }
+    }
+
+    $active = [];
+    $qPos = 0;
+    $qTotal = count($queue);
+
+    while ($qPos < $qTotal || !empty($active)) {
+        // Fill worker slots up to concurrency limit
+        while ($qPos < $qTotal && count($active) < $concurrency) {
+            $item = $queue[$qPos++];
+            $proc = proc_open($workerCmd, $descriptors, $pipes);
+            if (!is_resource($proc)) {
+                $results[$item['idx']] = ['status' => 'error', 'error' => 'Failed to spawn query worker process.'];
+                continue;
+            }
+
+            $payload = json_encode([
+                'creds' => $item['target'],
+                'sql' => $rawSql,
+                'timeout' => $timeout,
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+
+            fwrite($pipes[0], $payload);
+            fclose($pipes[0]);
+
+            stream_set_blocking($pipes[1], false);
+            stream_set_blocking($pipes[2], false);
+
+            $active[$item['idx']] = [
+                'proc' => $proc,
+                'stdout_pipe' => $pipes[1],
+                'stderr_pipe' => $pipes[2],
+                'stdout' => '',
+                'stderr' => '',
+                'start' => microtime(true),
+            ];
+        }
+
+        $now = microtime(true);
+        foreach ($active as $idx => &$w) {
+            $chunkOut = stream_get_contents($w['stdout_pipe']);
+            if ($chunkOut !== false && $chunkOut !== '') {
+                $w['stdout'] .= $chunkOut;
+            }
+            $chunkErr = stream_get_contents($w['stderr_pipe']);
+            if ($chunkErr !== false && $chunkErr !== '') {
+                $w['stderr'] .= $chunkErr;
+            }
+
+            $status = proc_get_status($w['proc']);
+            $elapsed = $now - $w['start'];
+
+            if (!$status['running']) {
+                // Drain remaining output
+                $w['stdout'] .= (string)stream_get_contents($w['stdout_pipe']);
+                $w['stderr'] .= (string)stream_get_contents($w['stderr_pipe']);
+                fclose($w['stdout_pipe']);
+                fclose($w['stderr_pipe']);
+                proc_close($w['proc']);
+
+                $decoded = json_decode(trim($w['stdout']), true);
+                if (is_array($decoded) && isset($decoded['status'])) {
+                    $results[$idx] = $decoded;
+                } else {
+                    $errText = trim($w['stderr']) ?: trim($w['stdout']) ?: 'Worker terminated unexpectedly.';
+                    $results[$idx] = ['status' => 'error', 'error' => $errText];
+                }
+                unset($active[$idx]);
+            } elseif ($elapsed >= $timeout) {
+                // Hard kill hanging driver/socket process
+                @proc_terminate($w['proc'], 9);
+                fclose($w['stdout_pipe']);
+                fclose($w['stderr_pipe']);
+                @proc_close($w['proc']);
+
+                $results[$idx] = [
+                    'status' => 'error',
+                    'error' => "Timeout after {$timeout}s (connection/query hung and was terminated)"
+                ];
+                unset($active[$idx]);
+            }
+        }
+        unset($w);
+
+        if (!empty($active)) {
+            usleep(20000); // 20ms poll interval
+        }
+    }
+
+    ksort($results);
+    return $results;
+}
+
+function print_table($results, $maxRows = 100) {
+    if (empty($results)) {
+        echo "(0 rows returned)\n";
+        return;
+    }
+
+    $headers = array_keys($results[0]);
+    $widths = [];
+    foreach ($headers as $h) {
+        $widths[$h] = strlen($h);
+    }
+
+    $displayRows = array_slice($results, 0, $maxRows);
+    foreach ($displayRows as $row) {
+        foreach ($headers as $h) {
+            $val = preg_replace('/[\r\n]+/', ' ', (string)($row[$h] ?? 'NULL'));
+            if (strlen($val) > 40) {
+                $val = substr($val, 0, 37) . '...';
+            }
+            $widths[$h] = max($widths[$h], strlen($val));
+        }
+    }
+
+    $line = [];
+    foreach ($headers as $h) {
+        $line[] = str_pad($h, $widths[$h]);
+    }
+    echo implode(" | ", $line) . "\n";
+    echo str_repeat("-", array_sum($widths) + (count($headers) - 1) * 3) . "\n";
+
+    foreach ($displayRows as $row) {
+        $line = [];
+        foreach ($headers as $h) {
+            $val = preg_replace('/[\r\n]+/', ' ', (string)($row[$h] ?? 'NULL'));
+            if (strlen($val) > 40) {
+                $val = substr($val, 0, 37) . '...';
+            }
+            $line[] = str_pad($val, $widths[$h]);
+        }
+        echo implode(" | ", $line) . "\n";
+    }
+
+    if (count($results) > $maxRows) {
+        echo "... (" . (count($results) - $maxRows) . " more rows truncated for display)\n";
+    }
+    echo "\nTotal: " . count($results) . " rows\n";
+}
+
+$listDbs = isset($options['list-dbs']);
+$format = isset($options['format']) ? strtolower(trim($options['format'])) : 'table';
+$statusFilter = isset($options['status']) ? strtolower(trim($options['status'])) : 'all';
+
+if (isset($options['help']) || (!$listDbs && (!isset($options['db']) || !isset($options['sql'])))) {
+    print_usage();
+    exit(isset($options['help']) ? 0 : 1);
+}
+
+try {
+    // Mode A: --list-dbs
+    if ($listDbs) {
+        $dbs = fetch_registry_dbs($statusFilter);
+        $publicList = array_map(function ($d) {
+            return [
+                'id' => $d['id'],
+                'database_name' => $d['dbname'],
+                'company_name' => $d['company'],
+                'status' => $d['status'],
+                'dbdriver' => $d['driver'],
+                'host' => $d['host'],
+            ];
+        }, $dbs);
+
+        if ($format === 'json') {
+            echo json_encode($publicList, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        } else {
+            print_table($publicList, 500);
+        }
+        exit(0);
+    }
+
+    // Validate SQL BEFORE establishing any database connections
+    $targetDb = trim($options['db']);
+    $rawSql = trim($options['sql']);
+
+    $validation = validate_readonly_sql($rawSql);
+    if ($validation !== true) {
+        fwrite(STDERR, "[SECURITY ERROR] " . $validation . "\n");
+        exit(2);
+    }
+
+    // Mode B: Multi-DB (--db=ALL or comma-separated list --db=DB1,DB2)
+    $isAll = (strtoupper($targetDb) === 'ALL');
+    $isList = (!$isAll && strpos($targetDb, ',') !== false);
+
+    if ($isAll || $isList) {
+        $timeout = isset($options['timeout']) ? max(1, (int)$options['timeout']) : 5;
+        $concurrency = isset($options['concurrency']) ? max(1, min(16, (int)$options['concurrency'])) : 8;
+        $registryStatus = $isAll ? (isset($options['status']) ? $statusFilter : 'aktif') : 'all';
+        $allDbs = fetch_registry_dbs($registryStatus);
+
+        $targets = [];
+        if ($isAll) {
+            foreach ($allDbs as $d) {
+                if ($d['driver'] === 'sqlsrv' || (strpos($d['driver'], 'sql') !== false && $d['driver'] !== 'mysql')) {
+                    $targets[] = $d;
+                }
+            }
+        } else {
+            $requested = array_filter(array_map('trim', explode(',', $targetDb)));
+            foreach ($requested as $reqName) {
+                $found = null;
+                foreach ($allDbs as $d) {
+                    if (strcasecmp($d['dbname'], $reqName) === 0) {
+                        $found = $d;
+                        break;
+                    }
+                }
+                if ($found) {
+                    $targets[] = $found;
+                } else {
+                    $targets[] = ['dbname' => $reqName, 'company' => '', 'not_found' => true];
+                }
+            }
+        }
+
+        $workerResults = run_queries_with_hard_timeout($targets, $rawSql, $timeout, $concurrency);
+
+        $output = [
+            'summary' => ['total' => count($targets), 'success' => 0, 'error' => 0],
+            'results' => []
+        ];
+        $errors = [];
+
+        foreach ($targets as $idx => $t) {
+            $name = $t['dbname'];
+            $res = $workerResults[$idx] ?? ['status' => 'error', 'error' => 'Missing worker result'];
+
+            if ($res['status'] === 'ok') {
+                $rows = $res['rows'];
+                $output['summary']['success']++;
+                $output['results'][$name] = [
+                    'status' => 'ok',
+                    'company' => $t['company'],
+                    'count' => count($rows),
+                    'rows' => $rows
+                ];
+
+                if ($format !== 'json') {
+                    echo "=== {$name} ({$t['company']}) ===\n";
+                    print_table($rows, 100);
+                    echo "\n";
+                }
+            } else {
+                $output['summary']['error']++;
+                $output['results'][$name] = [
+                    'status' => 'error',
+                    'company' => $t['company'],
+                    'error' => $res['error']
+                ];
+                $errors[$name] = $res['error'];
+            }
+        }
+
+        if ($format === 'json') {
+            echo json_encode($output, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+        } else {
+            echo "================ SUMMARY ================\n";
+            echo "Total: {$output['summary']['total']} | Success: {$output['summary']['success']} | Error: {$output['summary']['error']}\n";
+            if (!empty($errors)) {
+                echo "\nErrors:\n";
+                foreach ($errors as $dbName => $err) {
+                    echo "  - {$dbName}: {$err}\n";
+                }
+            }
+        }
+        exit(0);
+    }
+
+    // Mode C: Single Database (also protected by hard timeout)
+    $timeout = isset($options['timeout']) ? max(1, (int)$options['timeout']) : 15;
+    if (strtoupper($targetDb) === 'CENTRAL' || strtoupper($targetDb) === 'MYSQL') {
+        $centralDb = getenv('SAFE_SQL_REGISTRY_DB') ?: 'central_registry';
+        $creds = ['driver' => 'mysql', 'dbname' => $centralDb, 'company' => 'central'];
+    } else {
+        $allDbs = fetch_registry_dbs('all');
+        $creds = null;
+        foreach ($allDbs as $d) {
+            if (strcasecmp($d['dbname'], $targetDb) === 0) {
+                $creds = $d;
+                break;
+            }
+        }
+        if (!$creds) {
+            throw new Exception("Database '{$targetDb}' not found in client_db registry.");
+        }
+    }
+
+    $singleRes = run_queries_with_hard_timeout([$creds], $rawSql, $timeout, 1)[0];
+    if ($singleRes['status'] !== 'ok') {
+        throw new Exception($singleRes['error']);
+    }
+    $results = $singleRes['rows'];
+
+    if ($format === 'json') {
+        echo json_encode($results, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n";
+    } else {
+        print_table($results, 100);
+    }
+} catch (Exception $e) {
+    fwrite(STDERR, "[QUERY EXECUTION ERROR] " . $e->getMessage() . "\n");
+    exit(3);
+}
