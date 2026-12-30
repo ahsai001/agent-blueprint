@@ -29,22 +29,22 @@ $BlueprintDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Show-Help {
     Write-Host "╔═══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
     Write-Host "║        AGENT-BLUEPRINT INITIALIZER (WINDOWS POWERSHELL)       ║" -ForegroundColor Cyan
-    Write-Host "║     Standar Baku Arsitektur & Safety Guardrails untuk AI     ║" -ForegroundColor Cyan
+    Write-Host "║      Standard Architecture & AI Safety Guardrails Blueprint   ║" -ForegroundColor Cyan
     Write-Host "╚═══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
     Write-Host ""
-    Write-Host "PENGGUNAAN:" -ForegroundColor White
-    Write-Host "  .\agent-init.ps1 [-Profile <nama>] [-Target <path>] [-Sync] [-Force]"
-    Write-Host "  agent-init.cmd   [-Profile <nama>] [-Target <path>] [-Sync] [-Force]"
+    Write-Host "USAGE:" -ForegroundColor White
+    Write-Host "  .\agent-init.ps1 [-ProfileName <name>] [-Target <path>] [-Sync] [-Force]"
+    Write-Host "  agent-init.cmd   [-ProfileName <name>] [-Target <path>] [-Sync] [-Force]"
     Write-Host ""
-    Write-Host "PILIHAN PROFIL:" -ForegroundColor White
+    Write-Host "AVAILABLE PROFILES:" -ForegroundColor White
     Write-Host "  flutter, codeigniter, laravel, dotnet, nodejs, python, go, general"
     Write-Host ""
-    Write-Host "CONTOH:" -ForegroundColor White
+    Write-Host "EXAMPLES:" -ForegroundColor White
     Write-Host "  agent-init"
-    Write-Host "  agent-init -Profile flutter"
-    Write-Host "  agent-init -Profile python"
-    Write-Host "  agent-init -Profile go"
-    Write-Host "  agent-init -Profile laravel -Target C:\Projects\MyApi"
+    Write-Host "  agent-init -ProfileName flutter"
+    Write-Host "  agent-init -ProfileName python"
+    Write-Host "  agent-init -ProfileName go"
+    Write-Host "  agent-init -ProfileName laravel -Target C:\Projects\MyApi"
     exit 0
 }
 
@@ -52,16 +52,16 @@ if ($Help) {
     Show-Help
 }
 
-# Normalisasi path target
+# Normalize target path
 if (-not (Test-Path $Target)) {
-    Write-Host "❌ Direktori target tidak ditemukan: $Target" -ForegroundColor Red
+    Write-Host "❌ Target directory not found: $Target" -ForegroundColor Red
     exit 1
 }
 
 $TargetDir = (Resolve-Path $Target).Path
 $ProjectName = Split-Path -Leaf $TargetDir
 
-# Auto-detect profile jika kosong
+# Auto-detect profile if empty
 function Detect-Stack {
     param([string]$Dir)
     if (Test-Path (Join-Path $Dir "pubspec.yaml")) { return "flutter" }
@@ -77,7 +77,7 @@ function Detect-Stack {
 if ([string]::IsNullOrWhiteSpace($ProfileName)) {
     $Detected = Detect-Stack -Dir $TargetDir
     if (-not [string]::IsNullOrWhiteSpace($Detected)) {
-        Write-Host "🔍 Terdeteksi stack project: $Detected" -ForegroundColor Blue
+        Write-Host "🔍 Detected project stack: $Detected" -ForegroundColor Blue
         $ProfileName = $Detected
     } elseif ($Sync -and (Test-Path (Join-Path $TargetDir "AGENTS.md"))) {
         $ProfileName = "general"
@@ -85,7 +85,7 @@ if ([string]::IsNullOrWhiteSpace($ProfileName)) {
         Write-Host "╔═══════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
         Write-Host "║                   AGENT-BLUEPRINT INITIALIZER                 ║" -ForegroundColor Cyan
         Write-Host "╚═══════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
-        Write-Host "Pilih profil arsitektur untuk project '$ProjectName':" -ForegroundColor Yellow
+        Write-Host "Select an architecture profile for project '$ProjectName':" -ForegroundColor Yellow
         Write-Host "  1) Flutter & Dart (Clean Architecture, Cubit, i18n, Screen matrix)"
         Write-Host "  2) CodeIgniter (API v2, ACID Transaction, SP-Ready, RBAC)"
         Write-Host "  3) Laravel (Service/Action, FormRequest, Migration safety)"
@@ -93,9 +93,9 @@ if ([string]::IsNullOrWhiteSpace($ProfileName)) {
         Write-Host "  5) Node.js & TypeScript (NestJS/Express, Zod, Strict Types)"
         Write-Host "  6) Python (FastAPI/Django, Type Hints, Pydantic, SQLAlchemy)"
         Write-Host "  7) Go / Golang (Standard Layout, Context, Error Wrapping, Race Check)"
-        Write-Host "  8) General (Prinsip Universal Clean Code & SOLID)"
+        Write-Host "  8) General (Universal Clean Code & SOLID Principles)"
         Write-Host ""
-        $choice = Read-Host "Masukkan pilihan [1-8]"
+        $choice = Read-Host "Enter your choice [1-8]"
         switch ($choice) {
             "1" { $ProfileName = "flutter" }
             "2" { $ProfileName = "codeigniter" }
@@ -111,7 +111,7 @@ if ([string]::IsNullOrWhiteSpace($ProfileName)) {
 
 $ProfileFile = Join-Path $BlueprintDir "templates\profiles\$ProfileName.md"
 if (-not (Test-Path $ProfileFile)) {
-    Write-Host "⚠️ Profil '$ProfileName' tidak ditemukan, menggunakan 'general'" -ForegroundColor Yellow
+    Write-Host "⚠️ Profile '$ProfileName' not found, falling back to 'general'" -ForegroundColor Yellow
     $ProfileName = "general"
     $ProfileFile = Join-Path $BlueprintDir "templates\profiles\general.md"
 }
@@ -160,11 +160,11 @@ function Safe-Append-Guardrails {
         }
 
         if ($headerTitle -and $existingContent.Contains($headerTitle)) {
-            Write-Host "ℹ️ Bagian '$headerTitle' sudah ada, dilewati." -ForegroundColor Yellow
+            Write-Host "ℹ️ Section '$headerTitle' already exists, skipped." -ForegroundColor Yellow
         } else {
             $content = [System.IO.File]::ReadAllText($cf.FullName, [System.Text.Encoding]::UTF8)
             $appendBuffer += "`n`n" + $content + "`n`n---`n"
-            Write-Host "✓ Menyisipkan modul: $headerTitle" -ForegroundColor Green
+            Write-Host "✓ Inserted module: $headerTitle" -ForegroundColor Green
             $addedCount++
         }
     }
@@ -176,14 +176,14 @@ function Safe-Append-Guardrails {
 
 <!-- ===================================================================== -->
 <!-- UNIVERSAL SAFETY GUARDRAILS & AI BEHAVIORAL STANDARDS                 -->
-<!-- Disisipkan otomatis oleh agent-blueprint (Safe Append Mode)           -->
-<!-- Tanggal: $((Get-Date).ToString("yyyy-MM-dd HH:mm:ss"))                              -->
+<!-- Automatically inserted by agent-blueprint (Safe Append Mode)      -->
+<!-- Date: $((Get-Date).ToString("yyyy-MM-dd HH:mm:ss"))                                 -->
 <!-- ===================================================================== -->
 "@
         [System.IO.File]::AppendAllText($TargetFile, $banner + $appendBuffer, [System.Text.Encoding]::UTF8)
-        Write-Host "✓ Berhasil menyisipkan $addedCount modul guardrails baru (100% aturan lama tetap utuh)." -ForegroundColor Green
+        Write-Host "✓ Successfully inserted $addedCount new guardrail module(s) (100% of existing rules kept intact)." -ForegroundColor Green
     } else {
-        Write-Host "ℹ️ Seluruh modul guardrails sudah lengkap di AGENTS.md (tidak ada yang perlu diubah)." -ForegroundColor Blue
+        Write-Host "ℹ️ All guardrail modules are already present in AGENTS.md (no changes needed)." -ForegroundColor Blue
     }
 }
 
@@ -191,15 +191,15 @@ if ((Test-Path $OutputFile) -and (-not $Force)) {
     if ($Sync -or $Append) {
         $existingChoice = "1"
     } else {
-        Write-Host "⚠️ Terdeteksi file AGENTS.md sudah ada di: $OutputFile" -ForegroundColor Yellow
+        Write-Host "⚠️ Existing AGENTS.md detected at: $OutputFile" -ForegroundColor Yellow
         Write-Host ""
-        Write-Host "Pilih tindakan yang diinginkan:" -ForegroundColor White
-        Write-Host "  1) Smart Sync: Sisipkan Guardrails & Karpathy baru (100% aturan lama AMAN & UTUH) [Rekomendasi]" -ForegroundColor Green
-        Write-Host "  2) Backup AGENTS.md lama & Ganti total dengan Blueprint baru" -ForegroundColor Cyan
-        Write-Host "  3) Pasang Symlinks & Git Hooks saja (Pertahankan AGENTS.md apa adanya)" -ForegroundColor Yellow
-        Write-Host "  4) Batal" -ForegroundColor Red
+        Write-Host "Choose an action:" -ForegroundColor White
+        Write-Host "  1) Smart Sync: Insert new Guardrails & Karpathy rules (100% of existing rules SAFE & INTACT) [Recommended]" -ForegroundColor Green
+        Write-Host "  2) Backup existing AGENTS.md & replace completely with new Blueprint" -ForegroundColor Cyan
+        Write-Host "  3) Install Symlinks & Git Hooks only (Keep AGENTS.md as-is)" -ForegroundColor Yellow
+        Write-Host "  4) Cancel" -ForegroundColor Red
         Write-Host ""
-        $existingChoice = Read-Host "Masukkan pilihan [1-4] (default: 1)"
+        $existingChoice = Read-Host "Enter your choice [1-4] (default: 1)"
         if ([string]::IsNullOrWhiteSpace($existingChoice)) { $existingChoice = "1" }
     }
 
@@ -208,7 +208,7 @@ if ((Test-Path $OutputFile) -and (-not $Force)) {
             $timestamp = (Get-Date).ToString("yyyyMMddHHmmss")
             $backupFile = "$OutputFile.bak.$timestamp"
             Copy-Item -Path $OutputFile -Destination $backupFile -Force
-            Write-Host "✓ File lama telah di-backup ke: $backupFile" -ForegroundColor Green
+            Write-Host "✓ Existing file backed up to: $backupFile" -ForegroundColor Green
             Safe-Append-Guardrails -TargetFile $OutputFile -BlueprintDirectory $BlueprintDir
             $SkipGenerate = $true
         }
@@ -216,41 +216,41 @@ if ((Test-Path $OutputFile) -and (-not $Force)) {
             $timestamp = (Get-Date).ToString("yyyyMMddHHmmss")
             $backupFile = "$OutputFile.bak.$timestamp"
             Copy-Item -Path $OutputFile -Destination $backupFile -Force
-            Write-Host "✓ File lama telah di-backup ke: $backupFile" -ForegroundColor Green
+            Write-Host "✓ Existing file backed up to: $backupFile" -ForegroundColor Green
             $SkipGenerate = $false
         }
         "3" {
-            Write-Host "ℹ️ Mempertahankan isi AGENTS.md yang sudah ada..." -ForegroundColor Blue
+            Write-Host "ℹ️ Keeping existing AGENTS.md contents..." -ForegroundColor Blue
             $SkipGenerate = $true
         }
         Default {
-            Write-Host "Operasi dibatalkan." -ForegroundColor Blue
+            Write-Host "Operation cancelled." -ForegroundColor Blue
             exit 0
         }
     }
 } else {
-    # Jika file sudah ada tapi mode Force aktif, tetap buat backup pengaman!
+    # Even in Force mode, always create a safety backup if the file already exists
     if ((Test-Path $OutputFile) -and $Force) {
         $timestamp = (Get-Date).ToString("yyyyMMddHHmmss")
         $backupFile = "$OutputFile.bak.$timestamp"
         Copy-Item -Path $OutputFile -Destination $backupFile -Force
-        Write-Host "⚠️ Mode Force: File lama telah di-backup ke: $backupFile" -ForegroundColor Yellow
+        Write-Host "⚠️ Force Mode: Existing file backed up to: $backupFile" -ForegroundColor Yellow
     }
 }
 
 if (-not $SkipGenerate) {
-    Write-Host "🚀 Men-generate AGENTS.md untuk project: $ProjectName (Stack: $ProfileName)..." -ForegroundColor Cyan
+    Write-Host "🚀 Generating AGENTS.md for project: $ProjectName (Stack: $ProfileName)..." -ForegroundColor Cyan
 
-    # 1. Header Dokumen
+    # 1. Document Header
     $Header = @"
-# AGENTS.md - Standar Baku Pengembangan AI Agent
+# AGENTS.md - AI Agent Development Standards
 
 > **Project**: $ProjectName  
 > **Profile**: $ProfileName  
 > **Source Blueprint**: agent-blueprint  
 > **Generated At**: $((Get-Date).ToString("yyyy-MM-dd HH:mm:ss"))
 
-Dokumen ini memuat standar baku arsitektur, safety guardrails, dan protokol kerja untuk seluruh AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, dll.) saat mengembangkan kode di repository ini.
+This document defines the standard architecture, safety guardrails, and working protocols for all AI Agents (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, etc.) when developing code in this repository.
 
 ---
 
@@ -258,7 +258,7 @@ Dokumen ini memuat standar baku arsitektur, safety guardrails, dan protokol kerj
 
     [System.IO.File]::WriteAllText($OutputFile, $Header, [System.Text.Encoding]::UTF8)
 
-    # 2. Append Core Templates (01 sampai 05)
+    # 2. Append Core Templates (01 to 05)
     $CoreFiles = Get-ChildItem -Path (Join-Path $BlueprintDir "templates\core") -Filter "0[1-5]*.md" | Sort-Object Name
     foreach ($cf in $CoreFiles) {
         $content = [System.IO.File]::ReadAllText($cf.FullName, [System.Text.Encoding]::UTF8)
@@ -272,7 +272,7 @@ Dokumen ini memuat standar baku arsitektur, safety guardrails, dan protokol kerj
     # 4. Append Project-Specific Knowledge Registry
     if ($PreservedKnowledge) {
         [System.IO.File]::AppendAllText($OutputFile, "`n" + $PreservedKnowledge + "`n", [System.Text.Encoding]::UTF8)
-        Write-Host "✓ Project-Specific Knowledge lama berhasil di-merge ke AGENTS.md baru!" -ForegroundColor Green
+        Write-Host "✓ Previous Project-Specific Knowledge merged into new AGENTS.md!" -ForegroundColor Green
     } else {
         $ProjectKnowledgeFile = Join-Path $BlueprintDir "templates\core\06-project-knowledge.md"
         if (Test-Path $ProjectKnowledgeFile) {
@@ -281,10 +281,10 @@ Dokumen ini memuat standar baku arsitektur, safety guardrails, dan protokol kerj
         }
     }
 
-    Write-Host "✓ File AGENTS.md berhasil dibuat di: $OutputFile" -ForegroundColor Green
+    Write-Host "✓ AGENTS.md created at: $OutputFile" -ForegroundColor Green
 }
 
-# 5. Buat Symlink / Copy untuk AI Agent
+# 5. Create Symlinks / Copies for AI Agents
 function Link-Or-Copy {
     param([string]$LinkName)
     $Destination = Join-Path $TargetDir $LinkName
@@ -303,14 +303,14 @@ function Link-Or-Copy {
 
     $symlinkSuccess = $false
     try {
-        # Coba buat symbolic link
+        # Try creating a symbolic link
         New-Item -ItemType SymbolicLink -Path $Destination -Target $relativeTarget -Force -ErrorAction Stop | Out-Null
         $symlinkSuccess = $true
-        Write-Host "✓ Symlink dibuat: $LinkName -> $relativeTarget" -ForegroundColor Green
+        Write-Host "✓ Symlink created: $LinkName -> $relativeTarget" -ForegroundColor Green
     } catch {
-        # Fallback jika akun Windows tidak memiliki hak cipta symlink (non-developer mode)
+        # Fallback if the Windows account lacks symlink privileges (non-developer mode)
         Copy-Item -Path $OutputFile -Destination $Destination -Force
-        Write-Host "✓ File disalin (fallback non-symlink): $LinkName" -ForegroundColor Yellow
+        Write-Host "✓ File copied (non-symlink fallback): $LinkName" -ForegroundColor Yellow
     }
 }
 
@@ -320,7 +320,7 @@ Link-Or-Copy ".windsurfrules"
 Link-Or-Copy ".clinerules"
 Link-Or-Copy ".github\copilot-instructions.md"
 
-# 6. Pasang Git Pre-commit Hook jika ada folder .git
+# 6. Install Git Pre-commit Hook if .git directory exists
 $GitDir = Join-Path $TargetDir ".git"
 if (Test-Path $GitDir) {
     $HooksDir = Join-Path $GitDir "hooks"
@@ -330,22 +330,22 @@ if (Test-Path $GitDir) {
     $SourceHook = Join-Path $BlueprintDir "templates\hooks\pre-commit"
     $TargetHook = Join-Path $HooksDir "pre-commit"
     Copy-Item -Path $SourceHook -Destination $TargetHook -Force
-    Write-Host "✓ Git pre-commit hook berhasil dipasang di: $TargetHook" -ForegroundColor Green
+    Write-Host "✓ Git pre-commit hook installed at: $TargetHook" -ForegroundColor Green
 }
 
 Write-Host ""
 Write-Host "═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan
 if ($SkipGenerate) {
-    Write-Host "🎉 Smart Sync Berhasil!" -ForegroundColor Green
-    Write-Host "Project Anda sekarang terlindungi oleh guardrails & standar Karpathy terbaru."
-    Write-Host "Seluruh aturan kustom lama Anda tetap 100% utuh & aman."
+    Write-Host "🎉 Smart Sync Complete!" -ForegroundColor Green
+    Write-Host "Your project is now protected by the latest guardrails & Karpathy standards."
+    Write-Host "All of your existing custom rules remain 100% intact & safe."
 } else {
-    Write-Host "🎉 Inisialisasi Berhasil!" -ForegroundColor Green
-    Write-Host "Project Anda sekarang terlindungi oleh guardrails standar profesional."
+    Write-Host "🎉 Initialization Complete!" -ForegroundColor Green
+    Write-Host "Your project is now protected by professional-grade guardrails."
     Write-Host ""
-    Write-Host "Langkah Selanjutnya bersama AI Agent Anda:" -ForegroundColor White
-    Write-Host "Buka project ini di Antigravity / Cursor / Claude / Windsurf,"
-    Write-Host "lalu copy-paste prompt onboarding di bawah ini ke chat AI:"
+    Write-Host "Next Steps with Your AI Agent:" -ForegroundColor White
+    Write-Host "Open this project in Antigravity / Cursor / Claude / Windsurf,"
+    Write-Host "then copy-paste the onboarding prompt below into the AI chat:"
     Write-Host ""
 
     $PromptFile = Join-Path $BlueprintDir "prompts\ONBOARDING_AGENT.md"
@@ -363,7 +363,7 @@ if ($SkipGenerate) {
             }
         }
     } else {
-        Write-Host "   `"Tolong baca AGENTS.md dan audit struktur project ini sebelum mulai bekerja.`"" -ForegroundColor Yellow
+        Write-Host "   `"Please read AGENTS.md and audit this project's structure before starting work.`"" -ForegroundColor Yellow
     }
 }
 Write-Host "═══════════════════════════════════════════════════════════════" -ForegroundColor Cyan

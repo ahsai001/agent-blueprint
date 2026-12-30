@@ -6,7 +6,7 @@
 
 set -e
 
-# Warna UI
+# UI Colors
 BOLD='\033[1m'
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
@@ -15,7 +15,7 @@ RED='\033[0;31m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-# Dapatkan lokasi absolut direktori script ini
+# Get the absolute path of this script's directory
 SOURCE="${BASH_SOURCE[0]}"
 while [ -h "$SOURCE" ]; do
   DIR="$( cd -P "$( dirname "$SOURCE" )" >/dev/null 2>&1 && pwd )"
@@ -33,30 +33,30 @@ print_banner() {
   echo -e "${CYAN}${BOLD}"
   echo "╔═══════════════════════════════════════════════════════════════╗"
   echo "║                   AGENT-BLUEPRINT INITIALIZER                 ║"
-  echo "║     Standar Baku Arsitektur & Safety Guardrails untuk AI     ║"
+  echo "║      Standard Architecture & AI Safety Guardrails Blueprint   ║"
   echo "╚═══════════════════════════════════════════════════════════════╝"
   echo -e "${NC}"
 }
 
 show_help() {
   print_banner
-  echo -e "${BOLD}PENGGUNAAN:${NC}"
+  echo -e "${BOLD}USAGE:${NC}"
   echo "  agent-init [OPTIONS]"
   echo ""
-  echo -e "${BOLD}OPSI:${NC}"
-  echo "  -p, --profile <name>   Profil stack: flutter, codeigniter, laravel, dotnet, nodejs, python, go, general"
-  echo "  -t, --target <path>    Direktori project target (default: direktori saat ini)"
-  echo "  -s, --sync             Smart Sync: sisipkan Guardrails & Karpathy baru (100% aturan lama AMAN & UTUH)"
-  echo "  -g, --global           Pasang pengaman database global & CLI tool ke seluruh AI Agent (~/.claude, ~/.codex, dll.)"
-  echo "  -f, --force            Overwrite total jika file AGENTS.md sudah ada"
-  echo "  -h, --help             Tampilkan bantuan ini"
+  echo -e "${BOLD}OPTIONS:${NC}"
+  echo "  -p, --profile <name>   Stack profile: flutter, codeigniter, laravel, dotnet, nodejs, python, go, general"
+  echo "  -t, --target <path>    Target project directory (default: current directory)"
+  echo "  -s, --sync             Smart Sync: insert new Guardrails & Karpathy rules (100% of existing rules stay INTACT)"
+  echo "  -g, --global           Install global database safety & CLI tool for all AI Agents (~/.claude, ~/.codex, etc.)"
+  echo "  -f, --force            Force overwrite if AGENTS.md already exists"
+  echo "  -h, --help             Show this help message"
   echo ""
-  echo -e "${BOLD}CONTOH:${NC}"
-  echo "  agent-init                     # Auto-detect atau pilih via menu interaktif"
-  echo "  agent-init -s                  # Smart Sync (update guardrails tanpa menghapus aturan lama)"
-  echo "  agent-init -p flutter          # Inisialisasi dengan profil Flutter"
-  echo "  agent-init -p python           # Inisialisasi dengan profil Python"
-  echo "  agent-init -p go               # Inisialisasi dengan profil Go"
+  echo -e "${BOLD}EXAMPLES:${NC}"
+  echo "  agent-init                     # Auto-detect or choose via interactive menu"
+  echo "  agent-init -s                  # Smart Sync (update guardrails without removing existing rules)"
+  echo "  agent-init -p flutter          # Initialize with Flutter profile"
+  echo "  agent-init -p python           # Initialize with Python profile"
+  echo "  agent-init -p go               # Initialize with Go profile"
   echo "  agent-init -p laravel -t /var/www/my-api"
   exit 0
 }
@@ -88,15 +88,15 @@ while [[ $# -gt 0 ]]; do
       show_help
       ;;
     *)
-      echo -e "${RED}Opsi tidak dikenal: $1${NC}"
+      echo -e "${RED}Unknown option: $1${NC}"
       show_help
       ;;
   esac
 done
 
-# Pastikan target directory ada
+# Ensure target directory exists
 if [ ! -d "$TARGET_DIR" ]; then
-  echo -e "${RED}Direktori target tidak ditemukan: $TARGET_DIR${NC}"
+  echo -e "${RED}Target directory not found: $TARGET_DIR${NC}"
   exit 1
 fi
 
@@ -104,7 +104,7 @@ cd "$TARGET_DIR"
 TARGET_DIR="$(pwd)"
 PROJECT_NAME="$(basename "$TARGET_DIR")"
 
-# Auto-detect profile jika tidak ditentukan
+# Auto-detect profile if not specified
 auto_detect_profile() {
   if [ -f "$TARGET_DIR/pubspec.yaml" ]; then
     echo "flutter"
@@ -128,13 +128,13 @@ auto_detect_profile() {
 if [ -z "$PROFILE" ]; then
   DETECTED=$(auto_detect_profile)
   if [ -n "$DETECTED" ]; then
-    echo -e "${BLUE}🔍 Terdeteksi stack project: ${BOLD}${DETECTED}${NC}"
+    echo -e "${BLUE}🔍 Detected project stack: ${BOLD}${DETECTED}${NC}"
     PROFILE="$DETECTED"
   elif [ "$SMART_SYNC" = true ] && [ -f "$TARGET_DIR/AGENTS.md" ]; then
     PROFILE="general"
   else
     print_banner
-    echo -e "${YELLOW}Pilih profil arsitektur untuk project '${PROJECT_NAME}':${NC}"
+    echo -e "${YELLOW}Select an architecture profile for project '${PROJECT_NAME}':${NC}"
     echo "  1) Flutter & Dart (Clean Architecture, Cubit, i18n, Screen matrix)"
     echo "  2) CodeIgniter (API v2, ACID Transaction, SP-Ready, RBAC)"
     echo "  3) Laravel (Service/Action, FormRequest, Migration safety)"
@@ -142,9 +142,9 @@ if [ -z "$PROFILE" ]; then
     echo "  5) Node.js & TypeScript (NestJS/Express, Zod, Strict Types)"
     echo "  6) Python (FastAPI/Django, Type Hints, Pydantic, SQLAlchemy)"
     echo "  7) Go / Golang (Standard Layout, Context, Error Wrapping, Race Check)"
-    echo "  8) General (Prinsip Universal Clean Code & SOLID)"
+    echo "  8) General (Universal Clean Code & SOLID Principles)"
     echo ""
-    read -rp "Masukkan pilihan [1-8]: " choice
+    read -rp "Enter your choice [1-8]: " choice
     case $choice in
       1) PROFILE="flutter" ;;
       2) PROFILE="codeigniter" ;;
@@ -158,17 +158,17 @@ if [ -z "$PROFILE" ]; then
   fi
 fi
 
-# Validasi file profil ada di templates
+# Validate that profile file exists in templates
 PROFILE_FILE="$BLUEPRINT_DIR/templates/profiles/${PROFILE}.md"
 if [ ! -f "$PROFILE_FILE" ]; then
-  echo -e "${YELLOW}Profil '$PROFILE' tidak ditemukan, menggunakan 'general'${NC}"
+  echo -e "${YELLOW}Profile '$PROFILE' not found, falling back to 'general'${NC}"
   PROFILE="general"
   PROFILE_FILE="$BLUEPRINT_DIR/templates/profiles/general.md"
 fi
 
 OUTPUT_FILE="$TARGET_DIR/AGENTS.md"
 
-# Fungsi ekstraksi Project-Specific Knowledge dari AGENTS.md lama
+# Extract Project-Specific Knowledge from an existing AGENTS.md
 extract_knowledge() {
   local file="$1"
   local line_num=""
@@ -194,7 +194,7 @@ extract_knowledge() {
   fi
 }
 
-# Fungsi Safe Append: menyisipkan modul guardrails yang belum ada tanpa mengubah aturan lama
+# Safe Append: insert missing guardrail modules without altering existing rules
 safe_append_guardrails() {
   local target_file="$1"
   local blueprint_dir="$2"
@@ -206,7 +206,7 @@ safe_append_guardrails() {
       local header_title
       header_title=$(grep -E "^#+ " "$core_file" | head -n 1 | sed 's/^#* //')
       if [ -n "$header_title" ] && grep -F -q "$header_title" "$target_file"; then
-        echo -e "${YELLOW}ℹ️  Bagian '$header_title' sudah ada di file, dilewati.${NC}"
+        echo -e "${YELLOW}ℹ️  Section '$header_title' already exists in file, skipped.${NC}"
       else
         local content
         content=$(cat "$core_file")
@@ -215,7 +215,7 @@ ${content}
 
 ---
 "
-        echo -e "${GREEN}✓ Menyisipkan modul: $header_title${NC}"
+        echo -e "${GREEN}✓ Inserted module: $header_title${NC}"
         added_count=$((added_count + 1))
       fi
     fi
@@ -227,13 +227,13 @@ ${content}
     echo "" >> "$target_file"
     echo "<!-- ===================================================================== -->" >> "$target_file"
     echo "<!-- UNIVERSAL SAFETY GUARDRAILS & AI BEHAVIORAL STANDARDS                 -->" >> "$target_file"
-    echo "<!-- Disisipkan otomatis oleh agent-blueprint (Safe Append Mode)           -->" >> "$target_file"
-    echo "<!-- Tanggal: $(date)                                                 -->" >> "$target_file"
+    echo "<!-- Automatically inserted by agent-blueprint (Safe Append Mode)      -->" >> "$target_file"
+    echo "<!-- Date: $(date)                                                    -->" >> "$target_file"
     echo "<!-- ===================================================================== -->" >> "$target_file"
     echo "$append_buffer" >> "$target_file"
-    echo -e "${GREEN}✓ Berhasil menyisipkan $added_count modul guardrails baru (100% aturan lama tetap utuh).${NC}"
+    echo -e "${GREEN}✓ Successfully inserted $added_count new guardrail module(s) (100% of existing rules kept intact).${NC}"
   else
-    echo -e "${BLUE}ℹ️  Seluruh modul guardrails sudah lengkap di AGENTS.md (tidak ada yang perlu diubah).${NC}"
+    echo -e "${BLUE}ℹ️  All guardrail modules are already present in AGENTS.md (no changes needed).${NC}"
   fi
 }
 
@@ -241,15 +241,15 @@ if [ -f "$OUTPUT_FILE" ] && [ "$FORCE" = false ]; then
   if [ "$SMART_SYNC" = true ]; then
     existing_choice=1
   else
-    echo -e "${YELLOW}⚠️  Terdeteksi file AGENTS.md sudah ada di: $OUTPUT_FILE${NC}"
+    echo -e "${YELLOW}⚠️  Existing AGENTS.md detected at: $OUTPUT_FILE${NC}"
     echo ""
-    echo "Pilih tindakan yang diinginkan:"
-    echo "  1) Smart Sync: Sisipkan Guardrails & Karpathy baru (100% aturan lama AMAN & UTUH) [Rekomendasi]"
-    echo "  2) Backup AGENTS.md lama & Ganti total dengan Blueprint baru"
-    echo "  3) Pasang Symlinks & Git Hooks saja (Pertahankan AGENTS.md apa adanya)"
-    echo "  4) Batal"
+    echo "Choose an action:"
+    echo "  1) Smart Sync: Insert new Guardrails & Karpathy rules (100% of existing rules SAFE & INTACT) [Recommended]"
+    echo "  2) Backup existing AGENTS.md & replace completely with new Blueprint"
+    echo "  3) Install Symlinks & Git Hooks only (Keep AGENTS.md as-is)"
+    echo "  4) Cancel"
     echo ""
-    read -rp "Masukkan pilihan [1-4] (default: 1): " existing_choice
+    read -rp "Enter your choice [1-4] (default: 1): " existing_choice
     existing_choice="${existing_choice:-1}"
   fi
 
@@ -257,48 +257,48 @@ if [ -f "$OUTPUT_FILE" ] && [ "$FORCE" = false ]; then
     1)
       BACKUP_FILE="${OUTPUT_FILE}.bak.$(date +%Y%m%d%H%M%S)"
       cp "$OUTPUT_FILE" "$BACKUP_FILE"
-      echo -e "${GREEN}✓ File lama telah di-backup ke: ${BACKUP_FILE}${NC}"
+      echo -e "${GREEN}✓ Existing file backed up to: ${BACKUP_FILE}${NC}"
       safe_append_guardrails "$OUTPUT_FILE" "$BLUEPRINT_DIR"
       SKIP_GENERATE_AGENTS=true
       ;;
     2)
       BACKUP_FILE="${OUTPUT_FILE}.bak.$(date +%Y%m%d%H%M%S)"
       cp "$OUTPUT_FILE" "$BACKUP_FILE"
-      echo -e "${GREEN}✓ File lama telah di-backup ke: ${BACKUP_FILE}${NC}"
+      echo -e "${GREEN}✓ Existing file backed up to: ${BACKUP_FILE}${NC}"
       SKIP_GENERATE_AGENTS=false
       ;;
     3)
-      echo -e "${BLUE}ℹ️  Mempertahankan isi AGENTS.md yang sudah ada...${NC}"
+      echo -e "${BLUE}ℹ️  Keeping existing AGENTS.md contents...${NC}"
       SKIP_GENERATE_AGENTS=true
       ;;
     *)
-      echo -e "${BLUE}Operasi dibatalkan.${NC}"
+      echo -e "${BLUE}Operation cancelled.${NC}"
       exit 0
       ;;
   esac
 else
-  # Jika file sudah ada tapi mode FORCE aktif, tetap buat backup pengaman!
+  # Even in FORCE mode, always create a safety backup if the file already exists
   if [ -f "$OUTPUT_FILE" ] && [ "$FORCE" = true ]; then
     BACKUP_FILE="${OUTPUT_FILE}.bak.$(date +%Y%m%d%H%M%S)"
     cp "$OUTPUT_FILE" "$BACKUP_FILE"
-    echo -e "${YELLOW}⚠️  Mode Force: File lama telah di-backup ke: ${BACKUP_FILE}${NC}"
+    echo -e "${YELLOW}⚠️  Force Mode: Existing file backed up to: ${BACKUP_FILE}${NC}"
   fi
   SKIP_GENERATE_AGENTS=false
 fi
 
 if [ "$SKIP_GENERATE_AGENTS" = false ]; then
-  echo -e "${BLUE}🚀 Men-generate AGENTS.md untuk project: ${BOLD}${PROJECT_NAME}${NC} (Stack: ${PROFILE})..."
+  echo -e "${BLUE}🚀 Generating AGENTS.md for project: ${BOLD}${PROJECT_NAME}${NC} (Stack: ${PROFILE})..."
 
-  # 1. Tulis Header Dokumen
+  # 1. Write Document Header
   cat <<EOF > "$OUTPUT_FILE"
-# AGENTS.md - Standar Baku Pengembangan AI Agent
+# AGENTS.md - AI Agent Development Standards
 
 > **Project**: ${PROJECT_NAME}  
 > **Profile**: ${PROFILE}  
 > **Source Blueprint**: agent-blueprint  
 > **Generated At**: $(date)
 
-Dokumen ini memuat standar baku arsitektur, safety guardrails, dan protokol kerja untuk seluruh AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, dll.) saat mengembangkan kode di repository ini.
+This document defines the standard architecture, safety guardrails, and working protocols for all AI Agents (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, etc.) when developing code in this repository.
 
 ---
 EOF
@@ -324,17 +324,17 @@ EOF
     echo "" >> "$OUTPUT_FILE"
     echo "$PRESERVED_KNOWLEDGE" >> "$OUTPUT_FILE"
     echo "" >> "$OUTPUT_FILE"
-    echo -e "${GREEN}✓ Project-Specific Knowledge lama berhasil di-merge ke AGENTS.md baru!${NC}"
+    echo -e "${GREEN}✓ Previous Project-Specific Knowledge merged into new AGENTS.md!${NC}"
   elif [ -f "$BLUEPRINT_DIR/templates/core/06-project-knowledge.md" ]; then
     echo "" >> "$OUTPUT_FILE"
     cat "$BLUEPRINT_DIR/templates/core/06-project-knowledge.md" >> "$OUTPUT_FILE"
     echo "" >> "$OUTPUT_FILE"
   fi
 
-  echo -e "${GREEN}✓ File AGENTS.md berhasil dibuat di: ${OUTPUT_FILE}${NC}"
+  echo -e "${GREEN}✓ AGENTS.md created at: ${OUTPUT_FILE}${NC}"
 fi
 
-# 4. Buat Symlink untuk Berbagai AI Agent
+# 4. Create Symlinks for AI Agents
 create_symlink() {
   local link_name="$1"
   local target="AGENTS.md"
@@ -349,11 +349,11 @@ create_symlink() {
   fi
 
   if ln -s "$rel_target" "$target_path" 2>/dev/null; then
-    echo -e "${GREEN}✓ Symlink dibuat: ${link_name} -> ${rel_target}${NC}"
+    echo -e "${GREEN}✓ Symlink created: ${link_name} -> ${rel_target}${NC}"
   else
-    # Fallback jika berjalan di lingkungan tanpa hak symlink
+    # Fallback when running in an environment without symlink privileges
     cp "$TARGET_DIR/$target" "$target_path"
-    echo -e "${YELLOW}✓ File disalin (fallback non-symlink): ${link_name}${NC}"
+    echo -e "${YELLOW}✓ File copied (non-symlink fallback): ${link_name}${NC}"
   fi
 }
 
@@ -363,28 +363,28 @@ create_symlink ".windsurfrules"
 create_symlink ".clinerules"
 create_symlink ".github/copilot-instructions.md"
 
-# 5. Pasang Git Pre-commit Hook jika ada folder .git
+# 5. Install Git Pre-commit Hook if .git directory exists
 if [ -d "$TARGET_DIR/.git" ]; then
   HOOK_TARGET="$TARGET_DIR/.git/hooks/pre-commit"
   mkdir -p "$TARGET_DIR/.git/hooks"
   cp "$BLUEPRINT_DIR/templates/hooks/pre-commit" "$HOOK_TARGET"
   chmod +x "$HOOK_TARGET"
-  echo -e "${GREEN}✓ Git pre-commit hook berhasil dipasang di: ${HOOK_TARGET}${NC}"
+  echo -e "${GREEN}✓ Git pre-commit hook installed at: ${HOOK_TARGET}${NC}"
 fi
 
 echo ""
 echo -e "${CYAN}${BOLD}═══════════════════════════════════════════════════════════════${NC}"
 if [ "$SKIP_GENERATE_AGENTS" = true ]; then
-  echo -e "${GREEN}${BOLD}🎉 Smart Sync Berhasil!${NC}"
-  echo -e "Project Anda sekarang terlindungi oleh guardrails & standar Karpathy terbaru."
-  echo -e "Seluruh aturan kustom lama Anda tetap 100% utuh & aman."
+  echo -e "${GREEN}${BOLD}🎉 Smart Sync Complete!${NC}"
+  echo -e "Your project is now protected by the latest guardrails & Karpathy standards."
+  echo -e "All of your existing custom rules remain 100% intact & safe."
 else
-  echo -e "${GREEN}${BOLD}🎉 Inisialisasi Berhasil!${NC}"
-  echo -e "Project Anda sekarang terlindungi oleh guardrails standar profesional."
+  echo -e "${GREEN}${BOLD}🎉 Initialization Complete!${NC}"
+  echo -e "Your project is now protected by professional-grade guardrails."
   echo ""
-  echo -e "${BOLD}Langkah Selanjutnya bersama AI Agent Anda:${NC}"
-  echo "Buka project ini di Antigravity / Cursor / Claude / Windsurf,"
-  echo "lalu copy-paste prompt onboarding di bawah ini ke chat AI:"
+  echo -e "${BOLD}Next Steps with Your AI Agent:${NC}"
+  echo "Open this project in Antigravity / Cursor / Claude / Windsurf,"
+  echo "then copy-paste the onboarding prompt below into the AI chat:"
   echo ""
   PROMPT_FILE="$BLUEPRINT_DIR/prompts/ONBOARDING_AGENT.md"
   if [ -f "$PROMPT_FILE" ]; then
@@ -393,7 +393,7 @@ else
     echo -e "${YELLOW}${EXTRACTED_PROMPT}${NC}"
     echo -e "${YELLOW}---------------------------------------------------------------${NC}"
   else
-    echo -e "   ${YELLOW}\"Tolong baca AGENTS.md dan audit struktur project ini sebelum mulai bekerja.\"${NC}"
+    echo -e "   ${YELLOW}\"Please read AGENTS.md and audit this project's structure before starting work.\"${NC}"
   fi
 fi
 echo -e "${CYAN}${BOLD}═══════════════════════════════════════════════════════════════${NC}"

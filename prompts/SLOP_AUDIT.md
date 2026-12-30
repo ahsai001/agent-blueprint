@@ -1,46 +1,46 @@
-# ANTI-SLOP AUDIT PLAYBOOK (SOP REVIEW KODE SEBELUM MERGE / PR)
+# ANTI-SLOP AUDIT PLAYBOOK (PRE-MERGE / PR CODE REVIEW SOP)
 
-Gunakan prompt ini pada **sesi chat baru / agent terpisah** (bukan sesi yang menulis kode) untuk melakukan *independent review* terhadap `git diff` sebelum commit besar atau Pull Request di-merge.
+Use this prompt in a **new chat session / separate agent** (not the session that wrote the code) to perform an *independent review* of `git diff` before a major commit or Pull Request is merged.
 
 ---
 
-### 📋 Copy-Paste Prompt Berikut ke Chat AI Agent:
+### 📋 Copy-Paste the Following Prompt into Your AI Agent Chat:
 
 ```markdown
-Halo! Tolong lakukan ANTI-SLOP CODE AUDIT terhadap perubahan terbaru di repository ini (`git diff` / `git diff --cached` / perbandingan branch terhadap `main`).
+Hello! Please perform an ANTI-SLOP CODE AUDIT on the latest changes in this repository (`git diff` / `git diff --cached` / branch comparison against `main`).
 
-Fokus audit ini BUKAN sekadar mengecek apakah kode jalan, melainkan menyaring kode berkualitas rendah (*AI slop* maupun *human slop*). Periksa setiap perubahan terhadap 5 kriteria berikut:
+This audit does NOT merely check whether the code works—it filters out low-quality code (*AI slop* as well as *human slop*). Evaluate every change against these 5 criteria:
 
 ### 1. SIMPLICITY & ANTI OVER-ENGINEERING
-- Apakah ada abstract class, interface, generic factory, atau wrapper baru yang hanya memiliki **1 pemanggil** (*single-use*)?
-- Apakah ada fungsi helper spekulatif (*"jaga-jaga kalau nanti butuh"*) yang tidak diminta oleh tugas?
-- Apakah ada logika sederhana yang dibuat berbelit-belit padahal bisa ditulis langsung (*flat simplicity*)?
+- Are there any new abstract classes, interfaces, generic factories, or wrappers that only have a **single caller** (*single-use*)?
+- Are there speculative helper functions (*"just in case we need it later"*) that were not requested by the task?
+- Is simple logic written in a convoluted way when it could be written directly (*flat simplicity*)?
 
 ### 2. SCOPE & SURGICAL PRECISION
-- Apakah setiap file dan baris di `git diff` benar-benar terkait dengan tiket/tugas yang dikerjakan?
-- Apakah ada *drive-by refactoring*, perubahan format massal, atau modifikasi komentar lama di luar cakupan?
-- Apakah ada import, variabel, atau fungsi *orphaned* (sisa perubahan yang lupa dibersihkan)?
+- Is every file and line in `git diff` genuinely related to the ticket/task being worked on?
+- Is there any *drive-by refactoring*, mass formatting changes, or modifications to old comments outside the scope?
+- Are there any *orphaned* imports, variables, or functions (remnants of edits that were forgotten)?
 
 ### 3. ERROR HANDLING & ANTI-DUMMY INTEGRITY
-- Apakah ada blok `try-catch` kosong, *silent failure*, atau fallback data dummy/mock saat API/query gagal?
-- Apakah ada *defensive coding* berlebihan (null-check / try-catch berlapis pada data yang sudah pasti valid)?
-- Apakah ada *echo comments* yang sekadar mengulang isi kode (`// loop users`)?
+- Are there empty `try-catch` blocks, *silent failures*, or dummy/mock data fallbacks when an API/query fails?
+- Is there excessive *defensive coding* (layered null checks / try-catch blocks on data that is already guaranteed valid)?
+- Are there *echo comments* that merely repeat what the code does (`// loop users`)?
 
-### 4. DUPLIKASI & REUSE CODEBASE
-- Apakah ada utilitas, formatter, konstanta, atau query baru yang sebenarnya menduplikasi helper yang sudah ada di codebase?
-- Apakah ada *magic numbers* atau string status/role yang di-hardcode alih-alih memakai enum/konstanta?
+### 4. DUPLICATION & CODEBASE REUSE
+- Are there new utilities, formatters, constants, or queries that actually duplicate helpers already existing in the codebase?
+- Are there *magic numbers* or hardcoded status/role strings instead of using enums/constants?
 
 ### 5. VERIFICATION EVIDENCE
-- Apakah perubahan logika kritis sudah memiliki bukti verifikasi nyata (`test`, `lint`, `type-check`, atau `build`) setelah edit terakhir?
-- Edge case penting apa yang belum diuji?
+- Do critical logic changes have real verification evidence (`test`, `lint`, `type-check`, or `build`) after the last edit?
+- Which important edge cases remain untested?
 
 ### DELIVERABLE: ANTI-SLOP AUDIT REPORT
-Sajikan hasil temuan secara ringkas dan objektif:
+Present your findings concisely and objectively:
 1. **Verdict**: `APPROVE` | `APPROVE WITH MINOR CLEANUP` | `REJECT (NEEDS SIMPLIFICATION)`
-2. **Daftar Temuan Slop** (urutkan dari yang paling berdampak):
-   - **ID & Kategori** (misal: `SLOP-01 [Over-Engineering]`)
-   - **Lokasi**: `path/to/file.ext:baris`
-   - **Masalah**: Mengapa potongan ini termasuk slop / beban maintenance.
-   - **Aksi Konkret**: Hapus / *inline*-kan / ganti dengan helper existing (sertakan contoh singkat).
-3. **Statistik Ringkas**: Estimasi berapa baris kode yang bisa dipangkas tanpa mengurangi fungsionalitas.
+2. **Slop Findings List** (ordered from highest impact):
+   - **ID & Category** (e.g., `SLOP-01 [Over-Engineering]`)
+   - **Location**: `path/to/file.ext:line`
+   - **Issue**: Why this snippet constitutes slop / maintenance burden.
+   - **Concrete Action**: Delete / *inline* / replace with existing helper (include a brief example).
+3. **Summary Stats**: Estimated number of lines of code that can be trimmed without reducing functionality.
 ```

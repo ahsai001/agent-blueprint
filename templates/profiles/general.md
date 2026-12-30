@@ -1,15 +1,15 @@
-# PROFIL SPESIFIK: GENERAL / MULTI-STACK
+# SPECIFIC PROFILE: GENERAL / MULTI-STACK
 
-Panduan arsitektur dan kualitas kode universal untuk project modern dalam berbagai bahasa pemrograman (Rust, Ruby, Elixir, Scala, dll.).
+Universal architecture and code quality guide for modern projects across various programming languages (Rust, Ruby, Elixir, Scala, etc.).
 
 ---
 
-### 1. Prinsip Universal Clean Architecture (The Dependency Rule)
-Seluruh arsitektur project wajib mengarahkan dependensi dari luar ke dalam (*inward-pointing dependency*):
+### 1. Universal Clean Architecture Principles (The Dependency Rule)
+All project architectures must direct dependencies from the outside in (*inward-pointing dependency*):
 
 ```
 ┌────────────────────────────────────────────────────────┐
-│ 1. FRAMEWORKS & DRIVERS (Lapisan Terluar)              │
+│ 1. FRAMEWORKS & DRIVERS (Outermost Layer)              │
 │    Database Engine, Web Framework, CLI, HTTP Client    │
 └───────────────────────────┬────────────────────────────┘
                             │
@@ -33,30 +33,30 @@ Seluruh arsitektur project wajib mengarahkan dependensi dari luar ke dalam (*inw
 ```
 
 - **The Golden Dependency Rule**:
-  - Lapisan dalam **DILARANG TAHU** apa pun tentang lapisan luar. Core Domain dan Use Case dilarang mengimpor framework web atau library database spesifik.
-  - Komunikasi antara Use Case dan Database wajib melalui Interface / Port (Dependency Inversion).
-- **Skinny Controller**: Controller hanya bertugas memvalidasi format input, memanggil Use Case, dan mengembalikan HTTP status code & DTO response.
-- **DTO Isolation**: Entity internal tidak boleh diekspos langsung ke client tanpa transformasi DTO yang eksplisit.
+  - Inner layers **MUST NOT KNOW** anything about outer layers. Core Domain and Use Cases must not import web frameworks or specific database libraries.
+  - Communication between Use Cases and the Database must go through Interfaces / Ports (Dependency Inversion).
+- **Skinny Controller**: Controllers are only responsible for validating input formats, calling Use Cases, and returning HTTP status codes & DTO responses.
+- **DTO Isolation**: Internal entities must not be exposed directly to clients without explicit DTO transformation.
 
 ---
 
-### 2. Prinsip Desain Universal (SOLID & Clean Code)
-- **Single Responsibility Principle**: Setiap fungsi atau class hanya boleh memiliki satu alasan untuk berubah.
-- **Open/Closed Principle**: Terbuka untuk ekstensi (via polymorphism/interface), tertutup untuk modifikasi kode stabil yang sudah berjalan.
-- **Fail Fast & Explicit**: Jangan menelan error/exception secara diam-diam. Tangani atau teruskan ke error logger terpusat.
+### 2. Universal Design Principles (SOLID & Clean Code)
+- **Single Responsibility Principle**: Every function or class should have only one reason to change.
+- **Open/Closed Principle**: Open for extension (via polymorphism/interfaces), closed for modification of existing stable code.
+- **Fail Fast & Explicit**: Do not swallow errors/exceptions silently. Handle them or forward them to a centralized error logger.
 
 ---
 
-### 3. Keamanan Input & Database Transactions
-- **Input Validation**: Selalu sanitasi dan validasi tipe data input dari pengguna pada pintu gerbang API.
-- **Parameterized Query**: Gunakan parameterized query / ORM query builder. Dilarang string concatenation untuk query SQL.
-- **ACID Transactions**: Setiap operasi mutasi data yang melibatkan lebih dari satu entitas atau tabel wajib dibungkus dalam database transaction.
-- **Rate Limiting & CORS**: Terapkan rate limiting dan CORS policy yang aman pada semua public API.
+### 3. Input Security & Database Transactions
+- **Input Validation**: Always sanitize and validate user input types at the API gateway.
+- **Parameterized Queries**: Use parameterized queries / ORM query builders. String concatenation for SQL queries is forbidden.
+- **ACID Transactions**: Every data mutation operation involving more than one entity or table must be wrapped in a database transaction.
+- **Rate Limiting & CORS**: Apply rate limiting and secure CORS policies to all public APIs.
 
 ---
 
 ### 4. Verification Commands (Quality Gate)
-- Jalankan formatting, static analysis/linter, dan test suite resmi dari runtime/bahasa yang digunakan sebelum menyatakan pekerjaan selesai:
+- Run the official formatting, static analysis/linter, and test suite for the runtime/language in use before marking work as complete:
   ```bash
   # Format check -> Linter / Type check -> Automated tests
   ```

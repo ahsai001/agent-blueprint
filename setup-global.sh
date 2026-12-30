@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# setup-global.sh: Pasang Pengaman Database Global & CLI Tools untuk Semua AI Agent
+# setup-global.sh: Install Global Database Safety & CLI Tools for All AI Agents
 # Repository: agent-blueprint
 # ==============================================================================
 
@@ -22,7 +22,7 @@ echo "║                     agent-blueprint                           ║"
 echo "╚═══════════════════════════════════════════════════════════════╝"
 echo -e "${NC}"
 
-# 1. Pasang CLI Safe SQL Query ke ~/.local/bin
+# 1. Install Safe SQL Query CLI to ~/.local/bin
 INSTALL_BIN="$HOME/.local/bin"
 mkdir -p "$INSTALL_BIN"
 
@@ -30,12 +30,12 @@ if [ -f "$REPO_DIR/bin/safe-sql-query" ]; then
   chmod +x "$REPO_DIR/bin/safe-sql-query"
   cp -f "$REPO_DIR/bin/safe-sql-query" "$INSTALL_BIN/safe-sql-query"
   chmod +x "$INSTALL_BIN/safe-sql-query"
-  echo -e "${GREEN}✓ CLI 'safe-sql-query' terpasang di: $INSTALL_BIN/safe-sql-query${NC}"
+  echo -e "${GREEN}✓ CLI 'safe-sql-query' installed at: $INSTALL_BIN/safe-sql-query${NC}"
 else
-  echo -e "${YELLOW}⚠️  File '$REPO_DIR/bin/safe-sql-query' tidak ditemukan, dilewati.${NC}"
+  echo -e "${YELLOW}⚠️  File '$REPO_DIR/bin/safe-sql-query' not found, skipped.${NC}"
 fi
 
-# 2. Setup Master Rule Global di ~/.gemini/
+# 2. Setup Global Master Rule in ~/.gemini/
 mkdir -p "$HOME/.gemini/config/rules"
 GEMINI_MASTER="$HOME/.gemini/GEMINI.md"
 
@@ -52,7 +52,7 @@ cat <<'EOF' > "$GEMINI_MASTER"
   - Single DB: `safe-sql-query --db=<DB_NAME> --sql="<SELECT>" [--format=table|json]`
   - Multi-DB: `safe-sql-query --db=<DB1,DB2> --sql="<SELECT>"` or `--db=ALL --sql="<SELECT>" [--status=aktif] [--timeout=4] [--format=json]`
 EOF
-echo -e "${GREEN}✓ Master rule terpasang di: $GEMINI_MASTER${NC}"
+echo -e "${GREEN}✓ Master rule installed at: $GEMINI_MASTER${NC}"
 
 cat <<'EOF' > "$HOME/.gemini/config/rules/database_safety_rules.md"
 # STRICT DATABASE SAFETY POLICY: READ-ONLY GUARDRAILS
@@ -65,9 +65,9 @@ Antigravity and all subagents are **STRICTLY PROHIBITED** from directly executin
 
 ## 2. Mandatory Human Execution Protocol
 Even if the user explicitly instructs:
-- "Jalankan query ini ke database"
-- "Eksekusi script ini"
-- "Insert / update data berikut"
+- "Run this query on the database"
+- "Execute this script"
+- "Insert / update the following data"
 
 The agent **MUST NOT** execute the mutation query directly via terminal commands, PHP PDO, Python, or database CLI tools.
 **Required Action**: 
@@ -87,32 +87,32 @@ For central registry and tenant databases, **always use `safe-sql-query`** inste
 - `safe-sql-query --db=<DB_NAME> --sql="<SELECT>" [--format=table|json]`
 - `safe-sql-query --db=<DB1,DB2|ALL> --sql="<SELECT>" [--timeout=4] [--format=json]`
 EOF
-echo -e "${GREEN}✓ Antigravity rule terpasang di: $HOME/.gemini/config/rules/database_safety_rules.md${NC}"
+echo -e "${GREEN}✓ Antigravity rule installed at: $HOME/.gemini/config/rules/database_safety_rules.md${NC}"
 
-# 3. Hubungkan Universal Symlinks ke Semua AI Tool
+# 3. Link Universal Symlinks to All AI Tools
 mkdir -p "$HOME/.claude"
 mkdir -p "$HOME/.codex"
 mkdir -p "$HOME/.config/opencode"
 
 ln -sf "$GEMINI_MASTER" "$HOME/.claude/CLAUDE.md"
-echo -e "${GREEN}✓ Claude Code: symlink aktif (~/.claude/CLAUDE.md)${NC}"
+echo -e "${GREEN}✓ Claude Code: symlink active (~/.claude/CLAUDE.md)${NC}"
 
 ln -sf "$GEMINI_MASTER" "$HOME/.codex/instructions.md"
-echo -e "${GREEN}✓ OpenAI Codex: symlink aktif (~/.codex/instructions.md)${NC}"
+echo -e "${GREEN}✓ OpenAI Codex: symlink active (~/.codex/instructions.md)${NC}"
 
 ln -sf "$GEMINI_MASTER" "$HOME/.config/opencode/AGENTS.md"
-echo -e "${GREEN}✓ OpenCode / Hermes: symlink aktif (~/.config/opencode/AGENTS.md)${NC}"
+echo -e "${GREEN}✓ OpenCode / Hermes: symlink active (~/.config/opencode/AGENTS.md)${NC}"
 
 ln -sf "$GEMINI_MASTER" "$HOME/.cursorrules"
-echo -e "${GREEN}✓ Cursor IDE: symlink aktif (~/.cursorrules)${NC}"
+echo -e "${GREEN}✓ Cursor IDE: symlink active (~/.cursorrules)${NC}"
 
-# 4. Verifikasi PATH
+# 4. Verify PATH
 if [[ ":$PATH:" != *":$HOME/.local/bin:"* ]]; then
   echo ""
-  echo -e "${YELLOW}⚠️  Catatan: Pastikan '$HOME/.local/bin' ada di PATH shell Anda.${NC}"
-  echo "Tambahkan baris berikut ke ~/.zshrc atau ~/.bashrc jika belum ada:"
+  echo -e "${YELLOW}⚠️  Note: Make sure '$HOME/.local/bin' is in your shell PATH.${NC}"
+  echo "Add the following line to ~/.zshrc or ~/.bashrc if not already present:"
   echo '  export PATH="$HOME/.local/bin:$PATH"'
 fi
 
 echo ""
-echo -e "${BOLD}${GREEN}🎉 Pengamanan Database Global Berhasil Dipasang untuk Semua AI Agent!${NC}"
+echo -e "${BOLD}${GREEN}🎉 Global Database Safety Guardrails Installed for All AI Agents!${NC}"

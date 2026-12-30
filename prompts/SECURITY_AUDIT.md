@@ -1,41 +1,41 @@
-# SECURITY AUDIT PLAYBOOK (SOP AUDIT KEAMANAN REPOSITORY)
+# SECURITY AUDIT PLAYBOOK (REPOSITORY SECURITY AUDIT SOP)
 
-Gunakan prompt ini saat meminta AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, dll.) untuk melakukan **Security Audit & Vulnerability Assessment** mendalam pada codebase repository ini.
+Use this prompt when asking an AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, etc.) to perform an in-depth **Security Audit & Vulnerability Assessment** on this repository's codebase.
 
 ---
 
-### 📋 Copy-Paste Prompt Berikut ke Chat AI Agent:
+### 📋 Copy-Paste the Following Prompt into Your AI Agent Chat:
 
 ```markdown
-Halo! Tolong lakukan COMPREHENSIVE SECURITY AUDIT pada repository ini.
+Hello! Please perform a COMPREHENSIVE SECURITY AUDIT on this repository.
 
-Ikuti metodologi audit multi-fase berikut secara berurutan:
+Follow this multi-phase audit methodology sequentially:
 
 ### 1. RECONNAISSANCE & ATTACK SURFACE MAPPING
-- Petakan seluruh entry-point publik (API routes, Web controller endpoints, WebSocket channels, CLI commands).
-- Identifikasi sistem otentikasi (JWT, Session, OAuth, API Key) dan mekanisme authorization/RBAC.
-- Identifikasi integrasi pihak ketiga, payment gateway, file upload handler, dan background jobs.
+- Map all public entry points (API routes, Web controller endpoints, WebSocket channels, CLI commands).
+- Identify the authentication system (JWT, Session, OAuth, API Key) and authorization/RBAC mechanisms.
+- Identify third-party integrations, payment gateways, file upload handlers, and background jobs.
 
 ### 2. VULNERABILITY & INJECTION ANALYSIS
-Periksa secara teliti apakah ada celah berikut pada codebase:
-- **Injection Risks**: Raw SQL queries tanpa prepared statements / ORM parameter bindings, NoSQL injection, Command injection (`exec`/`system`/`shell_exec`/child_process), Template injection (SSTI).
-- **Authentication & Authorization**: Broken access control, IDOR (Insecure Direct Object Reference) pada query mutasi/update/delete, missing auth middleware pada private routes, token expiry & refresh flow.
-- **Data Protection & Leaks**: Hardcoded secrets, credential logging, password plaintext, missing hashing (Argon2/Bcrypt wajib), verbose error responses yang membocorkan internal database/stack trace.
-- **Client & Web Vulnerabilities**: CSRF protection, Cross-Site Scripting (XSS), missing CORS restrictions, open redirect, insecure cookie flags (`HttpOnly`, `Secure`, `SameSite`).
-- **File Handling**: Unrestricted file upload (ekstensi, mime type, directory traversal via filename), SSRF (Server-Side Request Forgery) pada URL fetchers/cURL calls.
+Carefully inspect the codebase for the following vulnerabilities:
+- **Injection Risks**: Raw SQL queries without prepared statements / ORM parameter bindings, NoSQL injection, Command injection (`exec`/`system`/`shell_exec`/child_process), Template injection (SSTI).
+- **Authentication & Authorization**: Broken access control, IDOR (Insecure Direct Object Reference) in mutation/update/delete queries, missing auth middleware on private routes, token expiry & refresh flows.
+- **Data Protection & Leaks**: Hardcoded secrets, credential logging, plaintext passwords, missing hashing (Argon2/Bcrypt required), verbose error responses leaking internal database details/stack traces.
+- **Client & Web Vulnerabilities**: CSRF protection, Cross-Site Scripting (XSS), missing CORS restrictions, open redirects, insecure cookie flags (`HttpOnly`, `Secure`, `SameSite`).
+- **File Handling**: Unrestricted file upload (extension, MIME type, directory traversal via filename), SSRF (Server-Side Request Forgery) in URL fetchers/cURL calls.
 
 ### 3. DEPENDENCY & CONFIGURATION AUDIT
-- Periksa manifest dependency (`package.json`, `composer.json`, `pubspec.yaml`, `requirements.txt`, `go.mod`, `.csproj`) untuk mendeteksi package yang usang (*deprecated*) atau memiliki riwayat CVE kritis.
-- Periksa konfigurasi keamanan environment (`.env.example`, security headers, SSL/TLS enforcement, database connection flags).
+- Inspect dependency manifests (`package.json`, `composer.json`, `pubspec.yaml`, `requirements.txt`, `go.mod`, `.csproj`) to detect *deprecated* packages or those with critical CVEs.
+- Inspect environment security configurations (`.env.example`, security headers, SSL/TLS enforcement, database connection flags).
 
 ### 4. DELIVERABLE: SECURITY AUDIT REPORT
-Sajikan hasil temuan dalam format laporan markdown terstruktur:
-1. **Executive Summary**: Skor risiko keseluruhan (Critical / High / Medium / Low) dan ringkasan status kesehatan keamanan codebase.
+Present your findings in a structured markdown report:
+1. **Executive Summary**: Overall risk rating (Critical / High / Medium / Low) and a summary of the codebase's security health.
 2. **Detailed Findings Matrix**:
-   - **ID / Judul Temuan** (misal: `SEC-01: Potensi IDOR pada Endpoint Update Profile`)
+   - **Finding ID / Title** (e.g., `SEC-01: Potential IDOR in Update Profile Endpoint`)
    - **Severity**: [CRITICAL | HIGH | MEDIUM | LOW | INFO]
-   - **Lokasi File**: `path/to/file.ext:baris`
-   - **Deskripsi Kerentanan & Vektor Serangan**: Bagaimana celah ini bisa dieksploitasi.
-   - **Rekomendasi Perbaikan (Remediation)**: Berikan kode solusi konkret (*before vs after*).
-3. **Immediate Action Checklist**: Daftar 3-5 tindakan prioritas utama yang harus diperbaiki segera.
+   - **File Location**: `path/to/file.ext:line`
+   - **Vulnerability Description & Attack Vector**: How this flaw can be exploited.
+   - **Remediation**: Provide a concrete code fix (*before vs after*).
+3. **Immediate Action Checklist**: List the top 3–5 priority actions that must be fixed immediately.
 ```

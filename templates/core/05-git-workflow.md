@@ -1,55 +1,55 @@
-# WORKFLOW GIT & PROTOKOL HOT-SPOT MERGE CONFLICT
+# GIT WORKFLOW & HOT-SPOT MERGE CONFLICT PROTOCOL
 
-Aturan ini dibuat untuk mencegah konflik git (*merge conflict*) pada file-file yang sering diedit secara bersamaan oleh banyak developer/agent.
-
----
-
-### 1. Protokol File Sentral (Hot-Spot Files)
-File sentral adalah file yang hampir selalu dimodifikasi setiap kali ada fitur baru (contoh: Route tables, Dependency Injection Containers, Event Registries, Translation/i18n files).
-
-- **Aturan Append-Only**: Selalu tambahkan baris pendaftaran baru di bagian bawah section terkait. Dilarang mengurutkan ulang (*reorder/sort*) baris-baris yang sudah ada sebelumnya.
-- **Jangan Ubah Urutan Injeksi**: Pada DI container (Service Provider / Service Locator), urutan inisialisasi singleton atau factory seringkali memiliki ketergantungan urutan (*order-sensitive*). Dilarang mengacak urutan registrasi yang sudah stabil.
+This rule prevents git merge conflicts on files frequently edited concurrently by multiple developers or agents.
 
 ---
 
-### 2. Dual-Mirroring Verification (Simetri File Konfigurasi & Bahasa)
-- **Konfigurasi Environment**: Setiap menambahkan environment variable baru di kode atau `.env`, WAJIB menambahkan variabel dummy yang sama di `.env.example` beserta komentar penjelasannya.
-- **Translasi Bahasa (i18n)**: Jika project menggunakan sistem multi-bahasa, setiap penambahan key baru (misal di `id.json`) WAJIB ditambahkan padanan terjemahannya di file bahasa lainnya (misal `en.json`).
-  - **Pemisahan Ketat Bahasa**: `id.json` KHUSUS berisi teks Bahasa Indonesia murni (dilarang membiarkan string bahasa Inggris di `id.json`). Sebaliknya, `en.json` KHUSUS berisi teks Bahasa Inggris murni.
-  - **Modularitas & Anti-Duplikasi Key**: Key dalam file translasi WAJIB bersifat modular dan dapat digunakan ulang lintas fitur. Dilarang membuat key berulang untuk makna yang identik (contoh: gunakan key `"date"` untuk semua label tanggal; jangan menduplikasi `"filter_date"`, `"table_date"`, dsb jika maknanya sama).
+### 1. Central Files Protocol (Hot-Spot Files)
+Central files are files that are almost always modified whenever a new feature is added (e.g., Route tables, Dependency Injection Containers, Event Registries, Translation/i18n files).
+
+- **Append-Only Rule**: Always add new registration lines at the bottom of the relevant section. Do not reorder or sort existing lines.
+- **Preserve Injection Order**: In DI containers (Service Providers / Service Locators), singleton or factory initialization order often has order-sensitive dependencies. Do not shuffle existing stable registrations.
 
 ---
 
-### 3. Konvensi Commit Message (Conventional Commits)
-Gunakan format standar:
+### 2. Dual-Mirroring Verification (Config & Language File Symmetry)
+- **Environment Configuration**: Whenever adding a new environment variable in code or `.env`, you MUST add the same dummy variable to `.env.example` along with an explanatory comment.
+- **Language Translations (i18n)**: If the project uses a multi-language system, every new key added (e.g., in `id.json`) MUST have its corresponding translation added to the other language files (e.g., `en.json`).
+  - **Strict Language Separation**: `id.json` MUST contain pure Indonesian text only (never leave English strings in `id.json`). Conversely, `en.json` MUST contain pure English text only.
+  - **Modularity & Anti-Duplication of Keys**: Keys in translation files MUST be modular and reusable across features. Do not create duplicate keys for identical meanings (e.g., use a `"date"` key for all date labels; do not duplicate `"filter_date"`, `"table_date"`, etc., if the meaning is the same).
+
+---
+
+### 3. Commit Message Convention (Conventional Commits)
+Use the standard format:
 ```
-<type>(<scope>): <deskripsi singkat jelas>
+<type>(<scope>): <concise, clear description>
 ```
-- `feat`: Fitur baru untuk user/klien
-- `fix`: Perbaikan bug
-- `refactor`: Perubahan struktur kode tanpa mengubah fungsionalitas
-- `perf`: Optimasi performa / query
-- `docs`: Perubahan dokumentasi
-- `chore`: Update build scripts, konfigurasi, dependency
-- *Contoh*: `feat(auth): add google sign-in callback handler`
+- `feat`: New feature for the user/client
+- `fix`: Bug fix
+- `refactor`: Code structure change without altering functionality
+- `perf`: Performance / query optimization
+- `docs`: Documentation changes
+- `chore`: Build scripts, configuration, or dependency updates
+- *Example*: `feat(auth): add google sign-in callback handler`
 
 ---
 
-### 4. Definition of Done (Quality Gate Sebelum Selesai)
-Sebelum memberitahu user bahwa tugas telah selesai, agent WAJIB memverifikasi:
-1. **Linter / Syntax Check**: Kode harus lolos static analysis tanpa error baru.
-2. **Import Integrity**: Tidak ada import yang melanggar arsitektur satu arah.
-3. **No Unused Code**: Tidak meninggalkan baris debug (`console.log`, `var_dump`, `print`, `dd()`).
-4. **Git Status Review**: Periksa `git status` dan `git diff` untuk memastikan hanya file yang relevan yang tersentuh.
+### 4. Definition of Done (Quality Gate Before Completion)
+Before telling the user a task is complete, the agent MUST verify:
+1. **Linter / Syntax Check**: Code passes static analysis with no new errors.
+2. **Import Integrity**: No imports violate one-way architecture boundaries.
+3. **No Unused Code**: No leftover debug statements (`console.log`, `var_dump`, `print`, `dd()`).
+4. **Git Status Review**: Check `git status` and `git diff` to ensure only relevant files were touched.
 
 ---
 
 ### 5. Versioning & Release Policy (`major.minor.patch[+buildnumber]`)
-- **Dilarang Auto-Bump Versi**: Agent **DILARANG** menaikkan versi aplikasi/release secara otomatis; tunggu instruksi eksplisit dari user sebelum melakukan bump version atau release.
-- **Kaidah Penomoran**:
-  1. `buildnumber` *(jika platform mendukung, misal mobile/Flutter)*: nomor urut build (integer) yang **selalu bertambah +1 secara monotonik** setiap kali build/release baru dan **tidak di-reset** meskipun `major`/`minor`/`patch` naik.
-  2. `patch`: perbaikan bug, optimasi, atau penyesuaian kecil pada fitur yang sudah ada.
-  3. `minor`: penambahan fitur atau modul baru yang tetap kompatibel dengan versi sebelumnya (jika naik, `patch` di-reset ke `0`).
-  4. `major`: perubahan besar, *breaking changes*, atau perombakan arsitektur/rilis generasi baru (jika naik, `minor` dan `patch` di-reset ke `0`).
-- **Format Commit Release**: `release v<major>.<minor>.<patch>-<buildnumber>` (atau `release v<major>.<minor>.<patch>` jika tanpa `buildnumber`), **tanpa spasi** setelah `v` (contoh: `release v1.7.17-12`).
-- **Sinkronisasi File Release**: Saat user menginstruksikan naikkan versi, perbarui file versi project sesuai stack (misalnya `pubspec.yaml` + changelog/history di Flutter, `package.json` di Node.js, `pyproject.toml` di Python, `*.csproj` di .NET, atau config/changelog/Git tag di PHP/Go).
+- **No Auto-Bumping Versions**: The agent **MUST NOT** bump the application/release version automatically; wait for explicit instructions from the user before bumping a version or cutting a release.
+- **Numbering Rules**:
+  1. `buildnumber` *(if supported by the platform, e.g., mobile/Flutter)*: a sequential build integer that **always increments monotonically by +1** on every new build/release and is **never reset** even when `major`/`minor`/`patch` increases.
+  2. `patch`: bug fixes, optimizations, or minor adjustments to existing features.
+  3. `minor`: new features or modules that remain backward-compatible (when incremented, `patch` resets to `0`).
+  4. `major`: major changes, *breaking changes*, or architectural overhauls / next-generation releases (when incremented, `minor` and `patch` reset to `0`).
+- **Release Commit Format**: `release v<major>.<minor>.<patch>-<buildnumber>` (or `release v<major>.<minor>.<patch>` without `buildnumber`), **with no space** after `v` (e.g., `release v1.7.17-12`).
+- **Release File Synchronization**: When the user instructs to bump the version, update the project version files according to the stack (e.g., `pubspec.yaml` + changelog/history in Flutter, `package.json` in Node.js, `pyproject.toml` in Python, `*.csproj` in .NET, or config/changelog/Git tag in PHP/Go).

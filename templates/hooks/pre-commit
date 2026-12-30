@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Git Pre-commit Hook: Universal Safety & Anti-Slop Quality Gate
-# Dipasang otomatis oleh agent-blueprint (agent-init)
+# Installed automatically by agent-blueprint (agent-init)
 #
-# Env override (jika benar-benar disengaja):
-#   ALLOW_LARGE_COMMIT=1  -> lewati batas ukuran diff (default: 15 file / 500 baris baru)
-#   SKIP_STATIC_CHECK=1   -> lewati linter/analyzer otomatis
+# Env overrides (if genuinely intentional):
+#   ALLOW_LARGE_COMMIT=1  -> bypass diff size limit (default: 15 files / 500 added lines)
+#   SKIP_STATIC_CHECK=1   -> bypass automatic linter/analyzer
 
 set -e
 
@@ -17,31 +17,31 @@ NC='\033[0m'
 MAX_STAGED_FILES="${MAX_STAGED_FILES:-15}"
 MAX_ADDED_LINES="${MAX_ADDED_LINES:-500}"
 
-echo "🔍 [agent-blueprint] Memeriksa staged files sebelum commit..."
+echo "🔍 [agent-blueprint] Checking staged files before commit..."
 
 # ==============================================================================
-# 1. Cek file terlarang / credentials yang masuk ke git
+# 1. Check for forbidden files / credentials staged in git
 # ==============================================================================
 FORBIDDEN_FILES=(".env" ".env.local" "id_rsa" "credentials.json" ".pem")
 for f in "${FORBIDDEN_FILES[@]}"; do
     if git diff --cached --name-only | grep -E "(^|/)${f}$" > /dev/null; then
-        echo -e "${RED}❌ ERROR: Terdeteksi file kredensial/rahasia '${f}' dalam staged git!${NC}"
-        echo -e "${YELLOW}Keluarkan file tersebut dari staging: git reset HEAD <file>${NC}"
+        echo -e "${RED}❌ ERROR: Credentials/secret file '${f}' detected in git staging!${NC}"
+        echo -e "${YELLOW}Unstage the file: git reset HEAD <file>${NC}"
         exit 1
     fi
 done
 
 # ==============================================================================
-# 2. Cek baris kunci rahasia / private key di dalam diff staged
+# 2. Check for secret keys / private keys in staged diff
 # ==============================================================================
 if git diff --cached | grep -E "BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY" > /dev/null; then
-    echo -e "${RED}❌ ERROR: Terdeteksi PRIVATE KEY di dalam perubahan yang akan di-commit!${NC}"
+    echo -e "${RED}❌ ERROR: PRIVATE KEY detected in staged changes!${NC}"
     exit 1
 fi
 
 # ==============================================================================
 # 3. Diff-Size & Scope Guard (Anti-Bloat / Anti-Drive-by Refactoring)
-#    Mengecualikan lockfiles & generated files agar tidak false positive.
+#    Excludes lockfiles & generated files to avoid false positives.
 # ==============================================================================
 if [ "${ALLOW_LARGE_COMMIT:-0}" != "1" ]; then
     IGNORED_PATTERN='(^|[[:space:]]|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|pubspec\.lock|composer\.lock|go\.sum|poetry\.lock|Cargo\.lock)$|\.(g|freezed|generated)\.[a-zA-Z]+$'
@@ -49,15 +49,15 @@ if [ "${ALLOW_LARGE_COMMIT:-0}" != "1" ]; then
     ADDED_LINES=$( (git diff --cached --numstat --diff-filter=ACM | grep -Ev "$IGNORED_PATTERN" || true) | awk '$1 ~ /^[0-9]+$/ { sum += $1 } END { print sum + 0 }')
 
     if [ "$STAGED_COUNT" -gt "$MAX_STAGED_FILES" ] || [ "$ADDED_LINES" -gt "$MAX_ADDED_LINES" ]; then
-        echo -e "${RED}❌ ERROR [Anti-Bloat Guard]: Perubahan terlalu besar untuk 1 commit (${STAGED_COUNT} file, +${ADDED_LINES} baris).${NC}"
-        echo -e "${YELLOW}Batas default: maks ${MAX_STAGED_FILES} file dan +${MAX_ADDED_LINES} baris baru.${NC}"
-        echo -e "${YELLOW}Pecah commit agar terfokus, atau jalankan: ALLOW_LARGE_COMMIT=1 git commit ...${NC}"
+        echo -e "${RED}❌ ERROR [Anti-Bloat Guard]: Changes are too large for a single commit (${STAGED_COUNT} files, +${ADDED_LINES} lines).${NC}"
+        echo -e "${YELLOW}Default limit: max ${MAX_STAGED_FILES} files and +${MAX_ADDED_LINES} added lines.${NC}"
+        echo -e "${YELLOW}Split into focused commits, or run: ALLOW_LARGE_COMMIT=1 git commit ...${NC}"
         exit 1
     fi
 fi
 
 # ==============================================================================
-# 4. Cek sisa debug statements & AI-slop placeholders pada baris baru
+# 4. Check for leftover debug statements & AI-slop placeholders in added lines
 # ==============================================================================
 STAGED_CODE_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep -E "\.(php|js|jsx|ts|tsx|dart|cs|py|go)$" || true)
 
@@ -72,30 +72,30 @@ if [ -n "$STAGED_CODE_FILES" ]; then
         # 4a. Debug statements
         if [[ "$file" =~ \.php$ ]]; then
             if echo "$ADDED_DIFF" | grep -E "^\+[[:space:]]*(dd\(|var_dump\(|print_r\()" > /dev/null; then
-                echo -e "${RED}❌ ERROR: Terdeteksi fungsi debug (dd/var_dump/print_r) baru di: ${file}${NC}"
+                echo -e "${RED}❌ ERROR: New debug function (dd/var_dump/print_r) detected in: ${file}${NC}"
                 exit 1
             fi
         fi
 
         if [[ "$file" =~ \.(js|jsx|ts|tsx)$ ]]; then
             if echo "$ADDED_DIFF" | grep -E "^\+[[:space:]]*debugger;?" > /dev/null; then
-                echo -e "${RED}❌ ERROR: Terdeteksi 'debugger;' di file JavaScript/TypeScript: ${file}${NC}"
+                echo -e "${RED}❌ ERROR: 'debugger;' detected in JavaScript/TypeScript file: ${file}${NC}"
                 exit 1
             fi
         fi
 
         if [[ "$file" =~ \.py$ ]]; then
             if echo "$ADDED_DIFF" | grep -E "^\+[[:space:]]*(breakpoint\(|import pdb|pdb\.set_trace\()" > /dev/null; then
-                echo -e "${RED}❌ ERROR: Terdeteksi debug breakpoint (breakpoint()/pdb) di file Python: ${file}${NC}"
+                echo -e "${RED}❌ ERROR: Debug breakpoint (breakpoint()/pdb) detected in Python file: ${file}${NC}"
                 exit 1
             fi
         fi
 
-        # 4b. Unfinished AI placeholders (lewati file test/spec)
+        # 4b. Unfinished AI placeholders (skip test/spec files)
         if ! [[ "$file" =~ (^|/)(test|tests|__tests__|spec)/|_test\.(go|dart|py)$|\.(test|spec)\.(js|jsx|ts|tsx)$ ]]; then
             if echo "$ADDED_DIFF" | grep -E "TODO:[[:space:]]*implement|FIXME:[[:space:]]*dummy|throw[[:space:]]+UnimplementedError|raise[[:space:]]+NotImplementedError" > /dev/null; then
-                echo -e "${RED}❌ ERROR [Anti-Slop]: Terdeteksi placeholder/stub belum selesai di: ${file}${NC}"
-                echo -e "${YELLOW}Selesaikan implementasinya sebelum commit (hindari TODO: implement / UnimplementedError / dummy).${NC}"
+                echo -e "${RED}❌ ERROR [Anti-Slop]: Unfinished placeholder/stub detected in: ${file}${NC}"
+                echo -e "${YELLOW}Complete the implementation before committing (avoid TODO: implement / UnimplementedError / dummy).${NC}"
                 exit 1
             fi
         fi
@@ -103,24 +103,24 @@ if [ -n "$STAGED_CODE_FILES" ]; then
 fi
 
 # ==============================================================================
-# 5. Stack-Aware Static Analysis (Staged Files Only — Otomatis jika tool ada)
+# 5. Stack-Aware Static Analysis (Staged Files Only — Automatic if tool exists)
 # ==============================================================================
 if [ "${SKIP_STATIC_CHECK:-0}" != "1" ] && [ -n "$STAGED_CODE_FILES" ]; then
-    # PHP: syntax check wajib + PHPStan jika terkonfigurasi
+    # PHP: mandatory syntax check + PHPStan if configured
     PHP_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.php$" || true)
     if [ -n "$PHP_FILES" ] && command -v php > /dev/null 2>&1; then
-        echo -e "${BLUE}🔎 Menjalankan php -l pada staged PHP files...${NC}"
+        echo -e "${BLUE}🔎 Running php -l on staged PHP files...${NC}"
         while IFS= read -r f; do
             [ -f "$f" ] && php -l "$f" > /dev/null
         done <<< "$PHP_FILES"
         if [ -x "./vendor/bin/phpstan" ] && { [ -f "phpstan.neon" ] || [ -f "phpstan.neon.dist" ]; }; then
-            echo -e "${BLUE}🔎 Menjalankan PHPStan pada staged PHP files...${NC}"
+            echo -e "${BLUE}🔎 Running PHPStan on staged PHP files...${NC}"
             # shellcheck disable=SC2086
             ./vendor/bin/phpstan analyse --no-progress $PHP_FILES
         fi
     fi
 
-    # Dart / Flutter: dart analyze pada staged .dart files (pakai fvm jika tersedia)
+    # Dart / Flutter: dart analyze on staged .dart files (use fvm if available)
     DART_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.dart$" || true)
     if [ -n "$DART_FILES" ]; then
         DART_ANALYZE_CMD=""
@@ -130,39 +130,39 @@ if [ "${SKIP_STATIC_CHECK:-0}" != "1" ] && [ -n "$STAGED_CODE_FILES" ]; then
             DART_ANALYZE_CMD="dart"
         fi
         if [ -n "$DART_ANALYZE_CMD" ]; then
-            echo -e "${BLUE}🔎 Menjalankan ${DART_ANALYZE_CMD} analyze pada staged Dart files...${NC}"
+            echo -e "${BLUE}🔎 Running ${DART_ANALYZE_CMD} analyze on staged Dart files...${NC}"
             # shellcheck disable=SC2086
             $DART_ANALYZE_CMD analyze $DART_FILES
         fi
     fi
 
-    # TypeScript / JavaScript: tsc --noEmit & eslint jika lokal terpasang
+    # TypeScript / JavaScript: tsc --noEmit & eslint if installed locally
     JS_TS_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.(js|jsx|ts|tsx)$" || true)
     if [ -n "$JS_TS_FILES" ]; then
         if [ -f "tsconfig.json" ] && [ -x "./node_modules/.bin/tsc" ]; then
-            echo -e "${BLUE}🔎 Menjalankan TypeScript type-check (tsc --noEmit)...${NC}"
+            echo -e "${BLUE}🔎 Running TypeScript type-check (tsc --noEmit)...${NC}"
             ./node_modules/.bin/tsc --noEmit
         fi
         if [ -x "./node_modules/.bin/eslint" ]; then
-            echo -e "${BLUE}🔎 Menjalankan ESLint pada staged JS/TS files...${NC}"
+            echo -e "${BLUE}🔎 Running ESLint on staged JS/TS files...${NC}"
             # shellcheck disable=SC2086
             ./node_modules/.bin/eslint $JS_TS_FILES
         fi
     fi
 
-    # Python: ruff check pada staged .py files
+    # Python: ruff check on staged .py files
     PY_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.py$" || true)
     if [ -n "$PY_FILES" ] && command -v ruff > /dev/null 2>&1; then
-        echo -e "${BLUE}🔎 Menjalankan ruff check pada staged Python files...${NC}"
+        echo -e "${BLUE}🔎 Running ruff check on staged Python files...${NC}"
         # shellcheck disable=SC2086
         ruff check $PY_FILES
     fi
 
-    # Go: go vet pada package yang berubah
+    # Go: go vet on changed packages
     GO_FILES=$(echo "$STAGED_CODE_FILES" | grep -E "\.go$" || true)
     if [ -n "$GO_FILES" ] && [ -f "go.mod" ] && command -v go > /dev/null 2>&1; then
         GO_PKGS=$(echo "$GO_FILES" | xargs -I{} dirname "{}" | sort -u | sed 's|^\.$|.|; s|^\([^.]\)|./\1|')
-        echo -e "${BLUE}🔎 Menjalankan go vet pada package yang berubah...${NC}"
+        echo -e "${BLUE}🔎 Running go vet on changed packages...${NC}"
         # shellcheck disable=SC2086
         go vet $GO_PKGS
     fi

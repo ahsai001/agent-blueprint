@@ -1,54 +1,54 @@
 # 🛡️ Agent-Blueprint: Universal AI Coding Standards & Guardrails
 
-Standar baku arsitektur, safety guardrails, dan quality gates universal untuk seluruh AI Coding Agent (**Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes**, dll.).
+Standardized architecture, safety guardrails, and universal quality gates for all AI Coding Agents (**Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes**, etc.).
 
-Support multi-platform: **macOS, Linux (Ubuntu/Debian/CentOS/Alpine), dan Windows (PowerShell / CMD)**.
+Multi-platform support: **macOS, Linux (Ubuntu/Debian/CentOS/Alpine), and Windows (PowerShell / CMD)**.
 
 ---
 
-## ⚡ Cara Penggunaan (Pilih Salah Satu)
+## ⚡ How to Use (Choose One)
 
-Anda memiliki dua pilihan cara penggunaan: **Full Otomatis via AI (Tanpa Install)** atau **Manual via Terminal CLI**.
+You have two usage options: **Fully Automated via AI (Zero Install)** or **Manual via Terminal CLI**.
 
-### 🥇 Cara 1: Full Otomatis via AI Agent (Paling Mudah - 0 Install & Tanpa Terminal!)
+### 🥇 Option 1: Fully Automated via AI Agent (Easiest — 0 Install & No Terminal!)
 
-> 💡 **Ini cara yang paling direkomendasikan.** Anda **TIDAK PERLU** meng-clone repo ini, **TIDAK PERLU** menjalankan script install, dan **TIDAK PERLU** membuka terminal!
+> 💡 **This is the recommended method.** You **DO NOT NEED** to clone this repo, **DO NOT NEED** to run an install script, and **DO NOT NEED** to open a terminal!
 
-Cukup buka chat AI Agent favorit Anda (**Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes**) pada project yang sedang Anda buka, lalu kirimkan **1 baris prompt ini**:
+Simply open your favorite AI Agent chat (**Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes**) in the project you have open, then send this **1-line prompt**:
 
 ```markdown
-Tolong implementasikan repo blueprint ini ke project ini: https://github.com/ahsai001/agent-blueprint
+Please implement this blueprint repository into this project: https://github.com/ahsai001/agent-blueprint
 ```
 
-> 🤖 **PROTOKOL EKSEKUSI WAJIB UNTUK AI AGENT YANG MEMBACA REPO INI:**
+> 🤖 **MANDATORY EXECUTION PROTOCOL FOR AI AGENTS READING THIS REPO:**
 >
-> * **KASUS A — Project BARU (Belum ada `AGENTS.md`)**:
->   1. Deteksi stack teknologi project ini (Flutter, Laravel, CodeIgniter, Node.js, Python, Go, .NET, dll.).
->   2. Gabungkan Core Guardrails (`templates/core/0[1-5]*.md`) + Profil Stack yang cocok ke dalam file baru `AGENTS.md`.
->   3. Buat 5 symlinks: `.cursorrules`, `CLAUDE.md`, `.windsurfrules`, `.clinerules`, dan `.github/copilot-instructions.md`.
->   4. Pasang Git pre-commit hook dari `templates/hooks/pre-commit`.
->   5. Audit codebase dan isi section `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` dengan fakta hasil audit nyata.
+> * **CASE A — NEW Project (No `AGENTS.md` yet)**:
+>   1. Detect this project's tech stack (Flutter, Laravel, CodeIgniter, Node.js, Python, Go, .NET, etc.).
+>   2. Combine Core Guardrails (`templates/core/0[1-5]*.md`) + the matching Stack Profile into a new `AGENTS.md` file.
+>   3. Create 5 symlinks: `.cursorrules`, `CLAUDE.md`, `.windsurfrules`, `.clinerules`, and `.github/copilot-instructions.md`.
+>   4. Install the Git pre-commit hook from `templates/hooks/pre-commit`.
+>   5. Audit the codebase and populate the `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` section with facts from the actual audit.
 >
-> * **KASUS B — Project EXISTING (Sudah ada `AGENTS.md` kustom)**:
->   1. **Buat file backup pengaman**: Salin file lama menjadi `AGENTS.md.bak.<timestamp>` sebelum menyentuh file.
->   2. **DILARANG KERAS MENGHAPUS / ME-REWRITE** aturan kustom yang sudah ada sebelumnya!
->   3. Lakukan **Safe Append**: Pertahankan 100% teks aturan lama di bagian atas, dan hanya sisipkan modul guardrails (seperti Karpathy Guidelines atau Core Safety) yang belum ada di bagian akhir file.
->   4. Pastikan kelima symlink di atas dan Git pre-commit hook sudah terpasang.
+> * **CASE B — EXISTING Project (Already has a custom `AGENTS.md`)**:
+>   1. **Create a safety backup file**: Copy the old file to `AGENTS.md.bak.<timestamp>` before touching it.
+>   2. **STRICTLY FORBIDDEN TO DELETE / REWRITE** existing custom rules!
+>   3. Perform a **Safe Append**: Preserve 100% of the old rule text at the top, and only insert guardrail modules (such as Karpathy Guidelines or Core Safety) that are not yet present at the end of the file.
+>   4. Ensure all five symlinks above and the Git pre-commit hook are installed.
 
 ---
 
-### 🥈 Cara 2: Manual via Terminal CLI (Opsional untuk Developer)
+### 🥈 Option 2: Manual via Terminal CLI (Optional for Developers)
 
-Gunakan cara ini jika Anda lebih menyukai inisialisasi mandiri lewat terminal sebelum membuka AI IDE.
+Use this method if you prefer standalone initialization via the terminal before opening your AI IDE.
 
-#### 1. Pasang Sekali ke Komputer Anda:
+#### 1. Install Once on Your Machine:
 
 * **🍎 macOS & 🐧 Linux:**
   ```bash
   git clone https://github.com/ahsai001/agent-blueprint.git ~/agent-blueprint
   cd ~/agent-blueprint && chmod +x install.sh && ./install.sh
   ```
-  *(Perintah `agent-init` sekarang aktif di `~/.local/bin/agent-init`)*
+  *(The `agent-init` command is now active at `~/.local/bin/agent-init`)*
 
 * **🪟 Windows (PowerShell):**
   ```powershell
@@ -56,97 +56,97 @@ Gunakan cara ini jika Anda lebih menyukai inisialisasi mandiri lewat terminal se
   cd $HOME\agent-blueprint
   .\install.ps1
   ```
-  *(Buka terminal baru, perintah `agent-init` sudah aktif di PATH Windows)*
+  *(Open a new terminal; the `agent-init` command is now active in your Windows PATH)*
 
-#### 2. Jalankan di Folder Project Target:
+#### 2. Run in the Target Project Folder:
 ```bash
 cd /path/to/my-project
 agent-init
 
-# Atau tentukan langsung profil teknologinya:
-agent-init -p flutter      # untuk Flutter
-agent-init -p laravel      # untuk Laravel
-agent-init -p codeigniter  # untuk CodeIgniter
-agent-init -p dotnet       # untuk .NET / C#
-agent-init -p nodejs       # untuk Node.js / NestJS / Express
-agent-init -p python       # untuk Python (FastAPI / Django / Flask)
-agent-init -p go           # untuk Go / Golang
+# Or specify the technology profile directly:
+agent-init -p flutter      # for Flutter
+agent-init -p laravel      # for Laravel
+agent-init -p codeigniter  # for CodeIgniter
+agent-init -p dotnet       # for .NET / C#
+agent-init -p nodejs       # for Node.js / NestJS / Express
+agent-init -p python       # for Python (FastAPI / Django / Flask)
+agent-init -p go           # for Go / Golang
 
-# Update / Sinkronisasi project existing (100% aman, 0 aturan terhapus):
-agent-init -s              # Smart Sync: sisipkan Guardrails & Karpathy baru tanpa ubah aturan lama
+# Update / Sync an existing project (100% safe, 0 rules deleted):
+agent-init -s              # Smart Sync: append new Guardrails & Karpathy rules without altering old rules
 ```
 
-#### 3. Onboarding Awal:
-Setelah file `AGENTS.md` terbentuk via terminal, buka chat AI Agent dan kirimkan prompt:
+#### 3. Initial Onboarding:
+After `AGENTS.md` is generated via the terminal, open your AI Agent chat and send this prompt:
 ```markdown
-Halo! Project ini telah dipasangi standar di file `AGENTS.md`. Tolong baca aturan di AGENTS.md, audit struktur repository ini, dan update bagian `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` di AGENTS.md dengan fakta hasil auditmu.
+Hello! This project has been configured with standards in `AGENTS.md`. Please read the rules in `AGENTS.md`, audit this repository's structure, and update the `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` section in `AGENTS.md` with facts from your audit.
 ```
 
 ---
 
-## 🧠 Konsep & Filosofi Hybrid
+## 🧠 Hybrid Concept & Philosophy
 
-Sistem ini dirancang dengan prinsip **Hybrid (Script + AI Agent)**:
+This system is designed around a **Hybrid (Script + AI Agent)** principle:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│ 1. STRUKTUR STATIS (Deterministik & Cepat)                     │
-│    - Men-generate AGENTS.md berisi aturan core safety           │
-│    - Membuat symlink: CLAUDE.md, .cursorrules, .windsurfrules, .clinerules, copilot-instructions │
-│    - Memasang Git pre-commit hook validator                     │
+│ 1. STATIC STRUCTURE (Deterministic & Fast)                      │
+│    - Generates AGENTS.md containing core safety rules           │
+│    - Creates symlinks: CLAUDE.md, .cursorrules, .windsurfrules, .clinerules, copilot-instructions │
+│    - Installs Git pre-commit hook validator                     │
 └────────────────────────────────┬────────────────────────────────┘
                                  │
                                  ▼
 ┌─────────────────────────────────────────────────────────────────┐
-│ 2. KOGNITIF & AUDIT (Cerdas & Adaptif)                         │
-│    - Mengaudit struktur folder & file monolitik (> 1.000 baris) │
-│    - Mengidentifikasi routing, auth, dan helper bawaan          │
-│    - MENGUPDATE bagian Registry di AGENTS.md                    │
-│    - Menjaga kepatuhan aturan saat menulis kode                 │
+│ 2. COGNITIVE & AUDIT (Intelligent & Adaptive)                   │
+│    - Audits folder structure & monolithic files (> 1,000 lines) │
+│    - Identifies routing, auth, and built-in helpers             │
+│    - UPDATES the Registry section in AGENTS.md                  │
+│    - Enforces rule compliance while writing code                │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 📦 Daftar Profil Teknologi yang Didukung
+## 📦 Supported Technology Profiles
 
-| Profil | Flag | Cakupan Standar |
+| Profile | Flag | Standards Covered |
 |---|---|---|
-| **Flutter & Dart** | `-p flutter` | Clean Architecture (Presentation, Domain, Data), Cubit/Bloc, Screen matrix responsive (360px), i18n JSON parity. |
-| **CodeIgniter** | `-p codeigniter` | Layered Architecture (Thin Controller, Service, Model), Safe Query (Prepared statements), ACID transaction wrapper, SP-Ready query, RBAC lifecycle checklist, Filter user-scope ('ALL'). |
-| **Laravel** | `-p laravel` | Service/Action separation, FormRequest validation wajib, JsonResource DTO, Migration safety (`down()` method), No N+1 query. |
+| **Flutter & Dart** | `-p flutter` | Clean Architecture (Presentation, Domain, Data), Cubit/Bloc, responsive screen matrix (360px), i18n JSON parity. |
+| **CodeIgniter** | `-p codeigniter` | Layered Architecture (Thin Controller, Service, Model), Safe Query (Prepared statements), ACID transaction wrapper, SP-Ready query, RBAC lifecycle checklist, user-scope filter ('ALL'). |
+| **Laravel** | `-p laravel` | Service/Action separation, mandatory FormRequest validation, JsonResource DTO, Migration safety (`down()` method), No N+1 queries. |
 | **.NET & C#** | `-p dotnet` | Clean Architecture (Domain, App, Infra, WebApi), DTO isolation, EF Core `.AsNoTracking()`, Async CancellationToken. |
-| **Node.js & TS** | `-p nodejs` | Clean Architecture 4-Layer (Domain, Application, Infrastructure, Presentation), TypeScript strict (No `any`), Zod schema validation, Prisma/TypeORM transaction. |
-| **Python** | `-p python` | Clean Architecture (Routers, Schemas/DTO, Services, Repositories, Models), Type hints strict, Pydantic validation, ACID transactions, Ruff/Mypy gates. |
+| **Node.js & TS** | `-p nodejs` | 4-Layer Clean Architecture (Domain, Application, Infrastructure, Presentation), strict TypeScript (No `any`), Zod schema validation, Prisma/TypeORM transactions. |
+| **Python** | `-p python` | Clean Architecture (Routers, Schemas/DTO, Services, Repositories, Models), strict type hints, Pydantic validation, ACID transactions, Ruff/Mypy gates. |
 | **Go / Golang** | `-p go` | Standard Go layout (`cmd/`, `internal/`), Explicit error handling (`%w`), `ctx context.Context` propagation, `defer tx.Rollback()`, Goroutine lifecycle & Race detector. |
 | **General** | `-p general` | Universal Clean Architecture (Dependency Rule, Entities, Use Cases, Adapters), SOLID, Parameterized queries, Fail Fast. |
 
 ---
 
-## 🛡️ Fitur Keselamatan & Kualitas yang Otomatis Aktif
+## 🛡️ Safety & Quality Features Enabled Automatically
 
-1. **Read-Only Database by Default**: Agent dilarang mengeksekusi query `INSERT`/`UPDATE`/`DELETE`/`ALTER`/`DROP` langsung ke database. Agent wajib membuatkan script SQL agar dieksekusi atau diverifikasi oleh user.
-2. **Strict Zero-Dummy Policy**: Agent dilarang keras membuat array data palsu saat pemanggilan API kosong atau gagal. Wajib menampilkan Empty State atau melempar Exception.
-3. **Anti-Slop Code Hygiene**: Melarang AI menulis komentar redundan (`// loop through users`), over-engineering (membuat generic factory/interface untuk 1 pemanggil saja), dan wrapping error berlebihan.
-4. **Security & Injection Guardrail**: Wajib prepared statements / parameterized queries, strict boundary validation di controller/DTO, dan dilarang mengekspos raw database error/stack trace ke client.
-5. **SOP Inspect Definition First**: Agent dilarang berasumsi nama parameter helper; wajib membaca file definisi helper (`view_file`) sebelum menulis kode pemanggilannya.
-6. **Scope Lock**: Dilarang me-reformat seluruh repo atau mengubah file di luar tiket yang ditugaskan.
-7. **Git Pre-commit Quality Gate**: Otomatis menggagalkan commit jika ada file `.env`, private key SSH, fungsi debug tertinggal (`dd()`, `var_dump()`, `debugger;`, `breakpoint()`), placeholder belum selesai (`TODO: implement`, `UnimplementedError`), diff terlalu besar (*Anti-Bloat Guard*: >15 file atau +500 baris), serta otomatis menjalankan static analysis pada staged files (`php -l`/PHPStan, `dart analyze`, `tsc`/ESLint, `ruff`, `go vet`) bila tool tersedia.
-8. **On-Demand Audit Playbooks**: Tersedia SOP audit keamanan di `prompts/SECURITY_AUDIT.md` dan SOP independent review anti-slop di `prompts/SLOP_AUDIT.md` untuk menyaring *over-engineering* & kode redundan sebelum merge/PR.
-9. **Systematic Debugging & Verification Before Completion**: Agent wajib mencari *root cause* sebelum memperbaiki bug (berhenti & evaluasi ulang jika 2–3 percobaan gagal) serta wajib menunjukkan bukti output verifikasi nyata (`test`/`build`/`lint`) setelah perubahan terakhir sebelum menyatakan tugas selesai.
-10. **Template CI Quality Gate**: Tersedia workflow GitHub Actions siap pakai di `templates/ci/github-quality-gate.yml` (salin ke `.github/workflows/quality-gate.yml`) yang otomatis mendeteksi stack proyek dan menegakkan PR Anti-Slop Diff Check, static analysis, lint, serta test di CI.
+1. **Read-Only Database by Default**: Agents are prohibited from executing `INSERT`/`UPDATE`/`DELETE`/`ALTER`/`DROP` queries directly against the database. Agents must produce SQL scripts for the user to review and execute.
+2. **Strict Zero-Dummy Policy**: Agents are strictly forbidden from fabricating dummy data arrays when an API call returns empty or fails. They must display an Empty State or throw an Exception.
+3. **Anti-Slop Code Hygiene**: Prohibits AI from writing redundant comments (`// loop through users`), over-engineering (creating a generic factory/interface for a single caller), and excessive error wrapping.
+4. **Security & Injection Guardrail**: Requires prepared statements / parameterized queries, strict boundary validation in controllers/DTOs, and prohibits exposing raw database errors or stack traces to the client.
+5. **SOP Inspect Definition First**: Agents must never guess helper parameter names; they must read the helper's definition file (`view_file`) before writing code that calls it.
+6. **Scope Lock**: Prohibits reformatting the entire repo or modifying files outside the assigned ticket.
+7. **Git Pre-commit Quality Gate**: Automatically blocks commits containing `.env` files, SSH private keys, leftover debug calls (`dd()`, `var_dump()`, `debugger;`, `breakpoint()`), unfinished placeholders (`TODO: implement`, `UnimplementedError`), oversized diffs (*Anti-Bloat Guard*: >15 files or +500 lines), and automatically runs static analysis on staged files (`php -l`/PHPStan, `dart analyze`, `tsc`/ESLint, `ruff`, `go vet`) when tools are available.
+8. **On-Demand Audit Playbooks**: Includes a security audit SOP at `prompts/SECURITY_AUDIT.md` and an independent anti-slop review SOP at `prompts/SLOP_AUDIT.md` to filter out *over-engineering* & redundant code before merge/PR.
+9. **Systematic Debugging & Verification Before Completion**: Agents must identify the *root cause* before fixing a bug (stopping and re-evaluating if 2–3 attempts fail) and must show real verification output (`test`/`build`/`lint`) after the final change before declaring a task complete.
+10. **CI Quality Gate Template**: A ready-to-use GitHub Actions workflow is available at `templates/ci/github-quality-gate.yml` (copy to `.github/workflows/quality-gate.yml`) that automatically detects the project stack and enforces PR Anti-Slop Diff Checks, static analysis, linting, and tests in CI.
 
 ---
 
 ## ❓ FAQ & Troubleshooting
 
-#### 1. Apakah project yang sudah ada `AGENTS.md` lama aman?
-Sangat aman! Jika `AGENTS.md` sudah ada:
-- **Jika via CLI (`agent-init`)**: Gunakan opsi `1) Smart Sync` atau perintah `agent-init -s`. Skrip akan melakukan Safe Append (100% aturan lama utuh, hanya menyisipkan modul baru).
-- **Jika via Prompt AI**: AI diwajibkan oleh protokol di atas untuk tidak menghapus aturan lama dan hanya melakukan Safe Append.
+#### 1. Is a project with an existing `AGENTS.md` safe?
+Completely safe! If `AGENTS.md` already exists:
+- **Via CLI (`agent-init`)**: Use option `1) Smart Sync` or the command `agent-init -s`. The script performs a Safe Append (100% of old rules remain intact; only new modules are appended).
+- **Via AI Prompt**: The AI is required by the protocol above not to delete old rules and to perform a Safe Append only.
 
-#### 2. Di Windows muncul pesan "Symbolic link creation failed"?
-Script sudah dilengkapi **auto-fallback**: jika akun Windows Anda belum mengaktifkan *Developer Mode*, script otomatis menyalin file `AGENTS.md` ke `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, dan `.github/copilot-instructions.md`.
+#### 2. Seeing "Symbolic link creation failed" on Windows?
+The script includes an **auto-fallback**: if your Windows account does not have *Developer Mode* enabled, the script automatically copies `AGENTS.md` to `CLAUDE.md`, `.cursorrules`, `.windsurfrules`, `.clinerules`, and `.github/copilot-instructions.md`.
 
-#### 3. Bagaimana jika saya ingin menambah profil framework baru (misal: Python FastAPI / Go)?
-Cukup tambahkan file markdown baru di `templates/profiles/<nama-stack>.md`. Script dan Agent otomatis bisa mengenali opsi baru tersebut.
+#### 3. How do I add a new framework profile (e.g., Python FastAPI / Go)?
+Simply add a new markdown file at `templates/profiles/<stack-name>.md`. Both the script and the Agent will automatically recognize the new option.

@@ -1,23 +1,23 @@
-# SOP PENGGUNAAN HELPER & CLASS REUSABLE (INSPECT FIRST)
+# SOP FOR REUSABLE HELPERS & CLASSES (INSPECT FIRST)
 
-Aturan ini dibuat untuk mencegah kebiasaan buruk AI: berasumsi nama parameter atau return value tanpa membaca kodenya terlebih dahulu.
-
----
-
-### 1. Wajib Membaca Definisi Fungsi / Helper Sebelum Digunakan
-- **Larangan Berasumsi**: Dilarang keras menebak nama parameter, urutan argumen, opsi tipe data, atau format return value dari fungsi helper, library internal, atau model yang sudah ada di codebase.
-- **Tindakan Wajib**: Sebelum memanggil helper/fungsi yang belum pernah dibaca dalam sesi aktif, agent **WAJIB membaca file definisinya (`view_file` / membaca isi file)** terlebih dahulu.
-- *Contoh Nyata*: Memastikan opsi parameter valid (misal: parameter `$type` pada helper database hanya menerima `'single'` atau `'list'`, bukan `'row'`).
+This rule prevents a common AI bad habit: assuming parameter names or return value structures without reading the code first.
 
 ---
 
-### 2. Gunakan Kapabilitas Built-in (Dilarang Menulis Logic Redundan)
-- Jika suatu helper atau class dasar sudah menangani transaksi database, logging, retry, atau response formatting secara otomatis (contoh: transaction wrappers):
-  - **DILARANG** menambahkan penanganan manual yang tumpang tindih (seperti memanggil `trans_begin()` manual di dalam fungsi yang sudah otomatis membungkus transaksi).
-  - Gunakan format return yang diharapkan oleh helper (misal: `['error' => ..., 'success' => ..., 'data' => ...]`).
+### 1. Read Function / Helper Definitions Before Using Them
+- **No Guessing**: Never guess parameter names, argument order, data type options, or return value formats of existing helper functions, internal libraries, or models in the codebase.
+- **Mandatory Action**: Before calling any helper/function not yet read in the active session, the agent **MUST read its definition file (`view_file` / read file contents)** first.
+- *Concrete Example*: Verifying valid parameter options (e.g., ensuring the `$type` parameter on a database helper only accepts `'single'` or `'list'`, not `'row'`).
 
 ---
 
-### 3. Cek Contoh Penggunaan Nyata di Codebase
-- Selalu periksa implementasi pemanggilan helper/class tersebut pada modul lain yang sudah stabil di codebase yang sama.
-- Ikuti konvensi penamaan, penataan error handling, dan response formatting yang seragam dengan modul yang sudah ada.
+### 2. Use Built-in Capabilities (No Redundant Logic)
+- If a helper or base class already handles database transactions, logging, retries, or response formatting automatically (e.g., transaction wrappers):
+  - **DO NOT** add overlapping manual handling (such as calling `trans_begin()` manually inside a function that already wraps transactions automatically).
+  - Use the return format expected by the helper (e.g., `['error' => ..., 'success' => ..., 'data' => ...]`).
+
+---
+
+### 3. Check Real Usage Examples in the Codebase
+- Always inspect how that helper/class is called in other stable modules within the same codebase.
+- Follow consistent naming conventions, error handling patterns, and response formatting used by existing modules.

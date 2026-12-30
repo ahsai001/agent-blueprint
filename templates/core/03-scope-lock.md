@@ -1,34 +1,34 @@
-# SCOPE LOCK & REFACTORING BOUNDARIES (ZONA TERLARANG)
+# SCOPE LOCK & REFACTORING BOUNDARIES (FORBIDDEN ZONES)
 
-Aturan ini dibuat untuk mencegah AI melakukan over-refactoring, merombak arsitektur yang sudah berjalan, atau memodifikasi file di luar lingkup tugas.
-
----
-
-### 1. Scope Lock (Hanya Sentuh File yang Relevan)
-- Agent hanya boleh membuat atau mengedit file yang berkaitan langsung dengan fitur, bugfix, atau tiket yang ditugaskan.
-- **Dilarang Mass Refactoring**: Jangan merapikan (*clean up*), merename, memindahkan, atau merestrukturisasi file di luar cakupan tanpa izin eksplisit dari user.
-- **No Mass Auto-Format**: Dilarang menjalankan auto-formatter ke seluruh repository yang menghasilkan ribuan baris git diff tidak relevan. Hanya format baris yang baru Anda ubah.
+This rule prevents AI from over-refactoring, rewriting working architecture, or modifying files outside the task scope.
 
 ---
 
-### 2. Perlindungan Template Markers & Code Generators
-- Dilarang menghapus atau mengubah baris template markers seperti:
+### 1. Scope Lock (Touch Only Relevant Files)
+- The agent may only create or edit files directly related to the assigned feature, bugfix, or ticket.
+- **No Mass Refactoring**: Do not clean up, rename, move, or restructure out-of-scope files without explicit permission from the user.
+- **No Mass Auto-Format**: Never run an auto-formatter across the entire repository, which produces thousands of irrelevant git diff lines. Only format the lines you newly changed.
+
+---
+
+### 2. Protecting Template Markers & Code Generators
+- Never delete or modify template marker lines such as:
   - `//DO NOT REMOVE: [MARKER_NAME]`
   - `/* --- GENERATED_CODE_START --- */`
-  - Marker injeksi route, DI container, atau event listeners.
-- Penambahan kode baru wajib disisipkan tepat di atas atau di bawah marker sesuai konvensi yang ada.
+  - Route injection markers, DI container markers, or event listener markers.
+- New code additions must be inserted right above or below the marker according to the existing convention.
 
 ---
 
-### 3. Penanganan File Monolitik Besar (1.000+ Baris)
-- Pada file-file controller atau class warisan (*legacy*) yang sangat panjang:
-  - Gunakan teknik pencarian baris spesifik dan edit terarah (*surgical replacement*).
-  - Dilarang mencoba me-rewrite ulang seluruh isi file monolitik karena berisiko tinggi memotong method lain secara tidak sengaja.
-- Jika menambahkan fitur baru pada file monolitik, letakkan method baru di section yang sesuai atau delegasikan logika ke class service/helper baru agar tidak memperbesar ukuran file tersebut.
+### 3. Handling Large Monolithic Files (1,000+ Lines)
+- In very long legacy controller or class files:
+  - Use targeted line search and surgical replacement.
+  - Never attempt to rewrite an entire monolithic file from scratch, as it carries a high risk of accidentally truncating other methods.
+- When adding new features to a monolithic file, place the new method in the appropriate section or delegate the logic to a new service/helper class so the file does not grow further.
 
 ---
 
-### 4. Batasan Arsitektur Satu Arah (One-Way Dependency)
-- **UI / Presentation Layer**: Dilarang mengimpor atau mengakses langsung database driver, network client (Dio, Axios, cURL), atau raw SQL. Semua akses harus melalui Service / Usecase / Repository interface.
-- **Domain Layer**: Harus bebas dari dependency framework spesifik atau database driver.
-- **Data Layer**: Bertanggung jawab atas serialization/deserialization, HTTP calls, dan database queries.
+### 4. One-Way Dependency Architecture Boundaries
+- **UI / Presentation Layer**: Never import or directly access database drivers, network clients (Dio, Axios, cURL), or raw SQL. All access must go through a Service / Usecase / Repository interface.
+- **Domain Layer**: Must remain free of specific framework or database driver dependencies.
+- **Data Layer**: Responsible for serialization/deserialization, HTTP calls, and database queries.

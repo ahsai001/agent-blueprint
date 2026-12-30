@@ -1,22 +1,22 @@
-# ONBOARDING AGENT PROMPT (PANDUAN MEMULAI PROJECT)
+# ONBOARDING AGENT PROMPT (PROJECT INITIALIZATION GUIDE)
 
-Kirimkan prompt di bawah ini ke AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, dll.) saat pertama kali membuka project yang baru dipasangi `agent-init`.
+Send the prompt below to your AI Agent (Antigravity, Cursor, Claude Code, Windsurf, OpenCode, Hermes, etc.) when first opening a project newly initialized with `agent-init`.
 
 ---
 
-### 📋 Copy-Paste Prompt Berikut ke Chat AI Agent:
+### 📋 Copy-Paste the Following Prompt into Your AI Agent Chat:
 
 ```markdown
-Halo! Project ini telah dipasangi standar arsitektur dan safety guardrails di file `AGENTS.md`.
+Hello! This project has been configured with architecture standards and safety guardrails in `AGENTS.md`.
 
-Tolong lakukan proses ONBOARDING awal sekarang:
-1. Baca dan pahami seluruh isi `AGENTS.md` (termasuk Core Safety & Security Guardrails, Karpathy Behavioral Guidelines, Anti-Slop Code Hygiene, Zero-Dummy Policy, Scope Lock, SOP Inspect First, dan Profil Arsitektur).
-2. Lakukan audit struktur codebase pada repository ini:
-   - Identifikasi file routing utama, dependency injection/service provider, dan file konfigurasi.
-   - Scan codebase untuk menemukan file monolitik besar (> 1.000 baris) atau modul warisan yang rentan rusak.
-   - Identifikasi helper, library, dan base model/service reusable yang sudah tersedia di codebase.
-   - Cek skema database utama, tabel otentikasi/user, serta sistem role/permission yang dipakai.
-3. **UPDATE FILE `AGENTS.md`**:
-   - Buka file `AGENTS.md` dan isi bagian `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` dengan data nyata hasil auditmu di atas.
-4. Laporkan ringkasan hasil auditmu kepadaku dan konfirmasikan kesiapanmu mematuhi seluruh aturan kerja ini.
+Please run the initial ONBOARDING process now:
+1. Read and understand the entire `AGENTS.md` file (including Core Safety & Security Guardrails, Karpathy Behavioral Guidelines, Anti-Slop Code Hygiene, Zero-Dummy Policy, Scope Lock, SOP Inspect First, and the Architecture Profile).
+2. Audit this repository's codebase structure:
+   - Identify the main routing files, dependency injection/service providers, and configuration files.
+   - Scan the codebase for large monolithic files (> 1,000 lines) or fragile legacy modules.
+   - Identify reusable helpers, libraries, and base models/services already available in the codebase.
+   - Inspect the core database schema, authentication/user tables, and the role/permission system in use.
+3. **UPDATE `AGENTS.md`**:
+   - Open `AGENTS.md` and populate the `# PROJECT-SPECIFIC KNOWLEDGE & REGISTRY` section with accurate facts from your audit above.
+4. Report a summary of your audit findings to me and confirm that you are ready to follow all of these working rules.
 ```

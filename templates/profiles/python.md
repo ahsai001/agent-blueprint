@@ -1,48 +1,48 @@
-# PROFIL SPESIFIK: PYTHON (FASTAPI / DJANGO / FLASK)
+# SPECIFIC PROFILE: PYTHON (FASTAPI / DJANGO / FLASK)
 
-Panduan arsitektur dan kualitas kode untuk project Python modern.
+Architecture and code quality guide for modern Python projects.
 
 ---
 
 ### 1. Type Hints & Schema Validation
-- **Strict Typing**: Seluruh fungsi publik, method service, dan repository wajib memiliki type hints lengkap untuk parameter dan return value:
+- **Strict Typing**: All public functions, service methods, and repositories must have complete type hints for parameters and return values:
   ```python
   def calculate_discount(price: Decimal, voucher: Optional[Voucher]) -> Decimal:
   ```
 - **DTO & Runtime Validation**:
-  - Gunakan **Pydantic** (`BaseModel`) atau **Django REST Framework Serializers** untuk semua input request dan output response.
-  - Dilarang melewatkan raw dictionary (`dict[str, Any]`) antar layer tanpa kontrak schema yang jelas.
+  - Use **Pydantic** (`BaseModel`) or **Django REST Framework Serializers** for all request inputs and response outputs.
+  - Do not pass raw dictionaries (`dict[str, Any]`) between layers without a clear schema contract.
 
 ---
 
-### 2. Struktur Layer & Pemisahan Tanggung Jawab
-Gunakan struktur Clean Architecture / Modular Monolith:
+### 2. Layer Structure & Separation of Responsibilities
+Use a Clean Architecture / Modular Monolith structure:
 ```
 app/
-├── routers/ / views/     # Handler HTTP, request parsing, HTTP status code
+├── routers/ / views/     # HTTP handlers, request parsing, HTTP status codes
 ├── schemas/             # Pydantic models / Request-Response DTOs
-├── services/            # Business logic murni, orchestration
-├── repositories/        # Database query (SQLAlchemy / Tortoise / Django ORM)
+├── services/            # Pure business logic, orchestration
+├── repositories/        # Database queries (SQLAlchemy / Tortoise / Django ORM)
 └── models/              # Entity / ORM Database Models
 ```
-- **Controller/Router**: Dilarang menulis raw SQL query atau business calculations panjang di dalam router/view function.
-- **Service Layer**: Menangani business logic dan transaksi.
+- **Controller/Router**: Prohibited from writing raw SQL queries or lengthy business calculations inside router/view functions.
+- **Service Layer**: Handles business logic and transactions.
 
 ---
 
 ### 3. Database Transactions & Async Safety
 - **ACID Transactions**:
-  - **SQLAlchemy**: Gunakan context manager `async with session.begin():` atau `with session.begin():`.
-  - **Django**: Gunakan `with transaction.atomic():` untuk operasi multi-write.
-- **Async Safety**: Pada framework async (FastAPI, Starlette, Litestar):
-  - Dilarang memanggil synchronous blocking I/O (seperti `time.sleep()`, synchronous `requests.get()`, atau synchronous DB driver) di dalam fungsi `async def`. Gunakan library async (`asyncio.sleep()`, `httpx.AsyncClient()`, `asyncpg`).
-  - Jika wajib memanggil kode sync blocking, delegasikan ke thread pool: `await asyncio.to_thread(...)`.
+  - **SQLAlchemy**: Use the context manager `async with session.begin():` or `with session.begin():`.
+  - **Django**: Use `with transaction.atomic():` for multi-write operations.
+- **Async Safety**: In async frameworks (FastAPI, Starlette, Litestar):
+  - Do not call synchronous blocking I/O (such as `time.sleep()`, synchronous `requests.get()`, or synchronous DB drivers) inside `async def` functions. Use async libraries (`asyncio.sleep()`, `httpx.AsyncClient()`, `asyncpg`).
+  - If calling synchronous blocking code is unavoidable, delegate it to a thread pool: `await asyncio.to_thread(...)`.
 
 ---
 
 ### 4. Zero-Dummy Policy & Error Handling
-- Dilarang mengembalikan array mock atau data palsu saat query database/API eksternal kosong.
-- Lempar domain exception spesifik atau kembalikan HTTP exception standar (`raise HTTPException(status_code=404, detail="Data not found")`).
+- Do not return mock arrays or fake data when database queries or external APIs return empty results.
+- Raise a specific domain exception or return a standard HTTP exception (`raise HTTPException(status_code=404, detail="Data not found")`).
 
 ---
 

@@ -1,27 +1,27 @@
-# ==============================================================================
-# install.ps1: Windows Installer untuk agent-blueprint
-# Mendaftarkan direktori repo ke User PATH agar perintah `agent-init` dapat dijalankan dari folder mana pun
+﻿# ==============================================================================
+# install.ps1: Windows Installer for agent-blueprint
+# Adds the repo directory to User PATH so `agent-init` can be run from any folder
 # ==============================================================================
 
 $RepoDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 
-Write-Host "🔧 Memasang agent-blueprint di Windows..." -ForegroundColor Cyan
+Write-Host "🔧 Installing agent-blueprint on Windows..." -ForegroundColor Cyan
 
-# Ambil User PATH saat ini
+# Get current User PATH
 $UserPath = [Environment]::GetEnvironmentVariable("Path", [EnvironmentVariableTarget]::User)
 
 if ($UserPath -split ";" -contains $RepoDir) {
-    Write-Host "✅ Direktori repo sudah terdaftar di User PATH:" -ForegroundColor Green
+    Write-Host "✅ Repository directory is already in User PATH:" -ForegroundColor Green
     Write-Host "   $RepoDir" -ForegroundColor White
 } else {
     $NewPath = $UserPath.TrimEnd(";") + ";" + $RepoDir
     [Environment]::SetEnvironmentVariable("Path", $NewPath, [EnvironmentVariableTarget]::User)
-    Write-Host "✅ Berhasil menambahkan repo ke User PATH:" -ForegroundColor Green
+    Write-Host "✅ Successfully added repository to User PATH:" -ForegroundColor Green
     Write-Host "   $RepoDir" -ForegroundColor White
-    Write-Host "ℹ️  Buka jendela PowerShell / Terminal baru agar perubahan PATH aktif." -ForegroundColor Yellow
+    Write-Host "ℹ️  Open a new PowerShell / Terminal window for PATH changes to take effect." -ForegroundColor Yellow
 }
 
 Write-Host ""
-Write-Host "Setelah terminal baru dibuka, Anda bisa menjalankan perintah berikut di folder project apa pun:" -ForegroundColor White
+Write-Host "Once a new terminal is opened, you can run the following commands in any project folder:" -ForegroundColor White
 Write-Host "  agent-init" -ForegroundColor Green
-Write-Host "  agent-init -Profile flutter" -ForegroundColor Green
+Write-Host "  agent-init -ProfileName flutter" -ForegroundColor Green

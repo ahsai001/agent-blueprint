@@ -1,34 +1,34 @@
-# ONBOARDING UNTUK PROJECT EXISTING (YANG SUDAH ADA AGENTS.MD)
+# ONBOARDING FOR EXISTING PROJECTS (WITH AN EXISTING AGENTS.MD)
 
-Gunakan prompt ini saat membuka project yang **sudah memiliki file `AGENTS.md` sebelumnya** (misalnya project legacy atau API backend yang sudah berjalan), agar AI Agent melakukan sinkronisasi dan audit tanpa menghapus aturan-aturan spesifik yang sudah ada.
+Use this prompt when opening a project that **already has an `AGENTS.md` file** (such as a legacy project or an active backend API), so the AI Agent synchronizes and audits without deleting existing project-specific rules.
 
 ---
 
-### 📋 Copy-Paste Prompt Berikut ke Chat AI Agent:
+### 📋 Copy-Paste the Following Prompt into Your AI Agent Chat:
 
 ```markdown
-Halo! Project ini sudah memiliki file `AGENTS.md` yang memuat aturan arsitektur spesifik.
+Hello! This project already has an `AGENTS.md` file containing project-specific architecture rules.
 
-Tolong lakukan audit sinkronisasi berikut:
-1. **Baca Teliti `AGENTS.md` yang Sudah Ada**:
-   - Pahami aturan arsitektur, konvensi, dan batasan yang sudah tertulis di dalamnya.
-   - **DILARANG MENGHAPUS** aturan, endpoint checklist, atau dokumentasi modul spesifik yang sudah ada!
+Please perform the following synchronization audit:
+1. **Carefully Read the Existing `AGENTS.md`**:
+   - Understand the architecture rules, conventions, and constraints already written in it.
+   - **DO NOT DELETE** any existing rules, endpoint checklists, or module-specific documentation!
 
-2. **Cek Kelengkapan Universal Safety Guardrails**:
-   Pastikan prinsip-prinsip keselamatan berikut sudah tercakup dalam file tersebut:
-   - *Database Safety*: Dilarang eksekusi langsung query selain SELECT tanpa instruksi eksplisit user.
-   - *Strict Zero-Dummy Policy*: Dilarang membuat array/mock fallback saat data API kosong atau error.
-   - *SOP Inspect Definition First*: Wajib membaca definisi fungsi/helper sebelum memanggilnya.
-   - *Scope Lock*: Dilarang mass reformatting atau mengubah file di luar tiket.
-   - *Anti-Slop Code Hygiene*: Dilarang menulis komentar redundan, over-engineering 1 pemanggil, atau dead boilerplate.
-   - *Karpathy Guidelines (AI Behavioral Standards)*: Wajib menerapkan 4 pilar Karpathy: Think Before Coding (ungkapkan asumsi secara eksplisit, jangan tebak sendiri), Simplicity First (larangan keras over-engineering / abstraksi spekulatif), Surgical Changes (hanya sentuh yang diminta & bersihkan orphan sendiri), dan Goal-Driven Execution (verifikasi bertahap).
-   - *Security & Injection Prevention*: Wajib parameterized queries/ORM, boundary validation, dan dilarang leak internal stack traces.
-   - *Hot-Spot Append-Only*: Router, DI container, dan i18n hanya boleh di-append, jangan diacak urutannya.
-   - *Jika ada prinsip di atas yang belum tercantum, tambahkan ke dalam `AGENTS.md` secara rapi.*
+2. **Verify Universal Safety Guardrails Coverage**:
+   Ensure the following safety principles are covered in that file:
+   - *Database Safety*: Prohibited from directly executing non-SELECT queries without explicit user instruction.
+   - *Strict Zero-Dummy Policy*: Prohibited from creating dummy/mock fallback arrays when API data is empty or errors occur.
+   - *SOP Inspect Definition First*: Must read a function/helper definition before calling it.
+   - *Scope Lock*: Prohibited from mass reformatting or modifying files outside the assigned ticket.
+   - *Anti-Slop Code Hygiene*: Prohibited from writing redundant comments, single-caller over-engineering, or dead boilerplate.
+   - *Karpathy Guidelines (AI Behavioral Standards)*: Must apply the 4 Karpathy pillars: Think Before Coding (state assumptions explicitly, never guess silently), Simplicity First (strictly no over-engineering / speculative abstractions), Surgical Changes (touch only what is requested & clean up your own orphans), and Goal-Driven Execution (step-by-step verification).
+   - *Security & Injection Prevention*: Require parameterized queries/ORM, boundary validation, and prohibit leaking internal stack traces.
+   - *Hot-Spot Append-Only*: Routers, DI containers, and i18n files may only be appended to—never reorder existing entries.
+   - *If any of the principles above are missing, append them cleanly to `AGENTS.md`.*
 
-3. **Perbarui / Validasi Peta Registry Project**:
-   - Pastikan daftar controller besar / file monolitik (> 1.000 baris) sudah tercatat lengkap.
-   - Pastikan daftar helper utama dan base model sudah terdata agar tidak dibuat ganda.
+3. **Update / Validate the Project Registry Map**:
+   - Ensure the list of large controllers / monolithic files (> 1,000 lines) is completely recorded.
+   - Ensure the list of core helpers and base models is documented so they are not duplicated.
 
-4. Laporkan ringkasan hasil auditmu dan konfirmasikan kesiapanmu bekerja di repository ini.
+4. Report a summary of your audit findings and confirm that you are ready to work in this repository.
 ```

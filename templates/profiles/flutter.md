@@ -1,92 +1,92 @@
-# PROFIL SPESIFIK: FLUTTER & DART
+# SPECIFIC PROFILE: FLUTTER & DART
 
-Panduan arsitektur dan kualitas kode untuk project Flutter (Mobile, Web, Desktop).
+Architecture and code quality guide for Flutter projects (Mobile, Web, Desktop).
 
 ---
 
-### 1. Arsitektur 3-Layer (Clean Architecture)
-Struktur fitur wajib mengikuti pembagian 3 layer yang ketat:
+### 1. 3-Layer Architecture (Clean Architecture)
+Feature structure must follow a strict 3-layer separation:
 ```
 feature_name/
-├── presentation/   # UI: Page/Screen, Widget komponen, Cubit/Bloc/State
-├── domain/         # Business Logic murni: Entity, UseCase, IRepository (Interface)
+├── presentation/   # UI: Page/Screen, Widget components, Cubit/Bloc/State
+├── domain/         # Pure Business Logic: Entity, UseCase, IRepository (Interface)
 └── data/           # External: Model (fromJson/toJson), Datasource (API/Local DB), RepositoryImpl
 ```
 
-- **Aturan Aliran Data (Satu Arah)**:
-  - `Presentation` -> memanggil `Domain (UseCase)` -> memanggil `Domain (IRepository)`.
-  - `Data (RepositoryImpl)` -> mengimplementasikan `IRepository` dan memanggil `Datasource`.
-  - **Dilarang**: Widget atau Cubit mengimpor langsung file dari folder `data/` (`Model`, `Datasource`, `Dio/Http`). Semua data yang diterima UI harus berupa `Entity` domain.
+- **Data Flow Rules (Unidirectional)**:
+  - `Presentation` -> calls `Domain (UseCase)` -> calls `Domain (IRepository)`.
+  - `Data (RepositoryImpl)` -> implements `IRepository` and calls `Datasource`.
+  - **Forbidden**: Widgets or Cubits importing files directly from the `data/` folder (`Model`, `Datasource`, `Dio/Http`). All data received by the UI must be domain `Entity` objects.
 
 ---
 
 ### 2. State Management (Bloc / Cubit)
-- Pisahkan state menjadi class-class yang jelas (`Initial`, `Loading`, `Loaded`, `Error`).
-- Dilarang menyimpan business logic kompleks di dalam callback widget (`onTap`, `onPressed`). Delegasikan event ke Cubit/Bloc.
-- Gunakan `BlocBuilder` untuk render UI reaktif, dan `BlocListener` / `BlocConsumer` untuk side-effects (navigasi, dialog, SnackBar).
+- Separate states into clear classes (`Initial`, `Loading`, `Loaded`, `Error`).
+- Do not place complex business logic inside widget callbacks (`onTap`, `onPressed`). Delegate events to the Cubit/Bloc.
+- Use `BlocBuilder` for reactive UI rendering, and `BlocListener` / `BlocConsumer` for side effects (navigation, dialogs, SnackBars).
 
 ---
 
-### 3. Standardisasi Formatting Data di Front End (Date Time & Number)
-Front End bertanggung jawab penuh atas seluruh formatting tampilan data angka dan tanggal/waktu yang diterima mentah (*raw data*) dari backend:
-- **Angka, Desimal & Mata Uang**:
-  - Seluruh field angka dari API wajib dipetakan ke tipe numerik (`double`, `int`, atau `num`) di Model dan Entity.
-  - Formatting tampilan (pemisah ribuan, simbol mata uang `"Rp"`, singkatan `"Jt"`/`"M"`, persentase `"%"`): **WAJIB** dilakukan di layer Presentation (Widget/UI) menggunakan `NumberFormat` dari package `intl` atau helper formatter standar.
-  - **Dilarang** menyimpan string yang sudah terformat di dalam State atau Entity. Simpan nilai numerik aslinya agar tetap valid untuk kalkulasi, chart, dan sorting tabel.
-- **Tanggal & Waktu**:
-  - Tanggal/waktu diterima dari API dalam format standar (`YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`, atau ISO-8601).
-  - Format tampilan UI (seperti `"24 Okt 2026"`, `"24/10/2026 14:30"`) wajib dibentuk di layer Presentation menggunakan `DateFormat` dari package `intl` dan mendukung locale aktif (`context.locale`).
-  - Untuk controller input/filter tanggal, pisahkan antara fungsi pengambil nilai payload API (ISO/raw) dan fungsi pengambil nilai teks tampilan UI. Hindari menduplikasi variabel tanggal di Cubit jika controller sudah mengelolanya.
+### 3. Front End Data Formatting Standardization (Date Time & Number)
+The Front End is fully responsible for all display formatting of numeric and date/time data received raw (*raw data*) from the backend:
+- **Numbers, Decimals & Currency**:
+  - All numeric fields from the API must be mapped to numeric types (`double`, `int`, or `num`) in Models and Entities.
+  - Display formatting (thousand separators, currency symbols `"Rp"`, abbreviations `"Jt"`/`"M"`, percentages `"%"`): **MUST** be done in the Presentation layer (Widget/UI) using `NumberFormat` from the `intl` package or standard formatter helpers.
+  - **Forbidden** from storing pre-formatted strings inside State or Entities. Keep the raw numeric values so they remain valid for calculations, charts, and table sorting.
+- **Date & Time**:
+  - Dates/times are received from the API in standard formats (`YYYY-MM-DD`, `YYYY-MM-DD HH:mm:ss`, or ISO-8601).
+  - UI display formats (such as `"24 Okt 2026"`, `"24/10/2026 14:30"`) must be constructed in the Presentation layer using `DateFormat` from the `intl` package and support the active locale (`context.locale`).
+  - For date input/filter controllers, separate the function that retrieves the API payload value (ISO/raw) from the function that retrieves the UI display text. Avoid duplicating date variables in the Cubit if the controller already manages them.
 
 ---
 
-### 4. Layar & Responsivitas (Screen Matrix & Theming)
-- **Adaptabilitas Layar & Rasio**: Desain dan widget **WAJIB adaptif terhadap berbagai ukuran layar** (Mobile 360px-412px, Tablet, Desktop, Ultra-wide) serta **rasio layar** (Portrait, Landscape, Split-screen).
-- **Zero Layout Overflow**: Dilarang menggunakan ukuran width/height statis yang kaku tanpa pembungkus responsif (`Expanded`, `Flexible`, `SingleChildScrollView`, atau `LayoutBuilder`) untuk mencegah error `RenderFlex overflowed`.
-- **Dukungan Dark Mode & Light Mode**:
-  - Seluruh halaman, dialog, modal, tabel, dan kartu wajib mendukung Dark Mode dan Light Mode menggunakan Global Theme (`Theme.of(context).colorScheme`, `context.textTheme`).
-  - Pastikan kontras teks, label, dan ikon cukup tinggi dan terbaca jelas di kedua mode. Hindari pemakaian warna primer gelap langsung pada teks di background gelap tanpa aksen adaptif.
+### 4. Screen & Responsiveness (Screen Matrix & Theming)
+- **Screen & Aspect Ratio Adaptability**: Designs and widgets **MUST adapt to various screen sizes** (Mobile 360px-412px, Tablet, Desktop, Ultra-wide) as well as **screen orientations/ratios** (Portrait, Landscape, Split-screen).
+- **Zero Layout Overflow**: Do not use rigid static width/height dimensions without responsive wrappers (`Expanded`, `Flexible`, `SingleChildScrollView`, or `LayoutBuilder`) to prevent `RenderFlex overflowed` errors.
+- **Dark Mode & Light Mode Support**:
+  - All pages, dialogs, modals, tables, and cards must support both Dark Mode and Light Mode using the Global Theme (`Theme.of(context).colorScheme`, `context.textTheme`).
+  - Ensure contrast for text, labels, and icons is high enough and clearly legible in both modes. Avoid using dark primary colors directly on text over dark backgrounds without adaptive accents.
 
 ---
 
-### 5. Error Handling Datasource & Zero-Dummy di Filter
-- **Datasource Wajib Return `Future.error(e)`**: Pada seluruh Datasource (remote maupun local), jika terjadi exception/kegagalan pada blok `try-catch`, **WAJIB** me-rethrow atau me-return `Future.error(e)`. Dilarang menelan error atau mengembalikan data dummy/mock fallback secara diam-diam.
-- **Zero-Dummy pada Filter / Dropdown**: Opsi dropdown filter wajib murni berasal dari API/DataSource atau parameter yang diberikan. Dilarang memasang list tiruan / hardcoded fallback jika API belum siap/kosong; tampilkan empty state yang bersih (`No data available` via `tr()`).
+### 5. Datasource Error Handling & Zero-Dummy in Filters
+- **Datasource Must Return `Future.error(e)`**: In all Datasources (both remote and local), if an exception/failure occurs in a `try-catch` block, you **MUST** rethrow or return `Future.error(e)`. Do not swallow errors or silently return dummy/mock fallback data.
+- **Zero-Dummy in Filters / Dropdowns**: Dropdown filter options must come purely from the API/DataSource or provided parameters. Do not add fake lists / hardcoded fallbacks when the API is not ready or empty; display a clean empty state (`No data available` via `tr()`).
 
 ---
 
 ### 6. Internationalization (i18n) JSON Parity
-- Seluruh teks antarmuka yang tampil ke user wajib menggunakan localization key (`context.tr('key')` atau `AppLocalizations`).
-- Jika menambahkan key baru di `assets/translations/id.json`, **WAJIB** menambahkan key yang sama di `assets/translations/en.json`.
-- **Pemisahan Ketat**: `id.json` khusus Bahasa Indonesia, `en.json` khusus Bahasa Inggris.
-- **Modular & Bebas Duplikasi**: Gunakan key yang reusable untuk makna yang sama (misal `"date"` untuk seluruh label tanggal).
+- All UI text displayed to the user must use localization keys (`context.tr('key')` or `AppLocalizations`).
+- Whenever adding a new key in `assets/translations/id.json`, you **MUST** add the same key in `assets/translations/en.json`.
+- **Strict Separation**: `id.json` is strictly for Indonesian, `en.json` is strictly for English.
+- **Modular & Duplication-Free**: Use reusable keys for identical meanings (e.g., `"date"` for all date labels).
 
 ---
 
 ### 7. Verification Commands & FVM (Quality Gate)
-- **Wajib FVM jika terkonfigurasi**: Jika project memiliki `.fvmrc` atau folder `.fvm/`, **WAJIB** menjalankan perintah melalui `fvm` (`fvm flutter ...`, `fvm dart ...`) agar versi Flutter/Dart SDK konsisten dengan project.
+- **FVM Required if Configured**: If the project has a `.fvmrc` file or `.fvm/` folder, you **MUST** run commands through `fvm` (`fvm flutter ...`, `fvm dart ...`) so the Flutter/Dart SDK version stays consistent with the project.
 
-Sebelum menyatakan fitur selesai:
+Before marking a feature as complete:
 ```bash
-# Gunakan prefix `fvm ` jika project memakai FVM (.fvmrc / .fvm/)
+# Use the `fvm ` prefix if the project uses FVM (.fvmrc / .fvm/)
 # 1. Format code
 flutter format lib/ test/
 
 # 2. Static analysis
 flutter analyze
 
-# 3. Unit test (jika ada)
+# 3. Unit tests (if available)
 flutter test
 ```
 
 ---
 
 ### 8. Versioning & Release Policy (`major.minor.patch+buildnumber`)
-- **Dilarang Auto-Bump Versi**: Agent **DILARANG** menaikkan versi aplikasi secara otomatis; tunggu instruksi eksplisit dari user sebelum melakukan bump version / release.
-- **Kaidah Penomoran (`major.minor.patch+buildnumber`)**:
-  1. `buildnumber`: nomor urut build (integer) yang **selalu bertambah +1 secara monotonik** setiap kali build/release baru dan **tidak di-reset** meskipun `major`/`minor`/`patch` naik.
-  2. `patch`: perbaikan bug, optimasi, atau penyesuaian kecil pada fitur yang sudah ada.
-  3. `minor`: penambahan fitur atau modul baru yang tetap kompatibel dengan versi sebelumnya (jika naik, `patch` di-reset ke `0`).
-  4. `major`: perubahan besar, *breaking changes*, atau perombakan arsitektur/rilis generasi baru (jika naik, `minor` dan `patch` di-reset ke `0`).
-- **Format Commit Release**: `release v<major>.<minor>.<patch>-<buildnumber>` (**tanpa spasi** setelah `v`), contoh: `release v1.7.17-12`.
-- **File Release**: Saat user menginstruksikan naikkan versi, perbarui `pubspec.yaml` (`version: <major>.<minor>.<patch>+<buildnumber>`) dan file changelog/history aplikasi (mis. `app_history_page.dart`, jika tersedia).
+- **No Auto-Bump Versioning**: The agent is **FORBIDDEN** from bumping the application version automatically; wait for explicit instructions from the user before performing a version bump / release.
+- **Numbering Rules (`major.minor.patch+buildnumber`)**:
+  1. `buildnumber`: sequential build number (integer) that **always increments monotonically by +1** on every new build/release and is **never reset** even when `major`/`minor`/`patch` increases.
+  2. `patch`: bug fixes, optimizations, or minor adjustments to existing features.
+  3. `minor`: adding new features or modules that remain backward-compatible with previous versions (when incremented, `patch` resets to `0`).
+  4. `major`: major changes, *breaking changes*, or architectural overhauls / next-generation releases (when incremented, `minor` and `patch` reset to `0`).
+- **Release Commit Format**: `release v<major>.<minor>.<patch>-<buildnumber>` (**no space** after `v`), example: `release v1.7.17-12`.
+- **Release Files**: When the user instructs to bump the version, update `pubspec.yaml` (`version: <major>.<minor>.<patch>+<buildnumber>`) and the application changelog/history file (e.g., `app_history_page.dart`, if available).

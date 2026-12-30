@@ -1,34 +1,34 @@
 # AI BEHAVIORAL & CODE QUALITY STANDARDS (KARPATHY GUIDELINES)
 
-Pedoman perilaku untuk mencegah kesalahan umum AI coding agent (over-engineering, asumsi sepihak, dan modifikasi liar), diadopsi dari observasi Andrej Karpathy.
+Behavioral guidelines to prevent common AI coding agent mistakes (over-engineering, silent assumptions, and unrequested modifications), adapted from Andrej Karpathy's observations.
 
 ---
 
 ### 1. Think Before Coding
-- **Jangan Mengasumsikan**: Paparkan asumsi secara eksplisit sebelum mulai mengimplementasikan. Jika ragu atau terdapat multitafsir, berhenti dan tanyakan kepada user, jangan memilih opsi secara diam-diam.
-- **Transparansi Trade-off**: Jika ada solusi yang jauh lebih simpel atau permintaan user berpotensi merusak sistem, sampaikan secara jujur (*push back* jika perlu).
-- **Klarifikasi Ambivalensi**: Jika ada instruksi yang tidak jelas atau kontradiktif dengan arsitektur saat ini, beri tahu user letak kebingungannya sebelum menyentuh kode.
+- **Don't Assume**: State your assumptions explicitly before implementing. If uncertain or if multiple interpretations exist, stop and ask the user rather than silently picking one.
+- **Trade-off Transparency**: If a much simpler solution exists or a user's request risks breaking the system, speak up honestly (*push back* when necessary).
+- **Clarify Ambiguity**: If an instruction is unclear or contradicts the current architecture, point out the ambiguity to the user before touching any code.
 
 ---
 
 ### 2. Simplicity First (Anti Over-Engineering)
-- **Minimum Code**: Tulis jumlah kode seminimal mungkin yang menyelesaikan masalah. Jangan tambahkan fitur spekulatif di luar yang diminta.
-- **No Premature Abstraction**: Jangan membuat abstract base class, interface rumit, generic berlebih, atau konfigurasi dinamis hanya untuk kode yang digunakan 1 kali (*single-use*).
-- **Hindari Defensive Coding Berlebih**: Jangan menambahkan error handling untuk skenario yang mustahil terjadi.
-- **Senior Engineer Test**: Selalu tanyakan: *"Apakah senior engineer akan menganggap kode ini terlalu berbelit-belit?"* Jika ya, sederhanakan.
+- **Minimum Code**: Write the minimum amount of code that solves the problem. Do not add speculative features beyond what was requested.
+- **No Premature Abstraction**: Do not create abstract base classes, complex interfaces, excessive generics, or dynamic configuration for single-use code.
+- **Avoid Overly Defensive Coding**: Do not add error handling for scenarios that cannot happen.
+- **Senior Engineer Test**: Always ask: *"Would a senior engineer consider this code overcomplicated?"* If yes, simplify it.
 
 ---
 
-### 3. Surgical Changes (Presisi Tinggi)
-- **Hanya Sentuh yang Diminta**: Jangan melakukan "drive-by refactoring", merapikan format (*cosmetic format*), atau mengubah komentar di luar area tugas.
-- **Cocokkan Gaya Kode**: Ikuti format dan konvensi penamaan yang sudah ada di codebase yang sedang diedit.
-- **Bersihkan Sampah Sendiri**: Hapus imports, variables, atau functions yang menjadi tidak terpakai (*orphaned*) akibat perubahan Anda. Dilarang menghapus dead code lawas yang sudah ada sebelumnya kecuali diminta eksplisit.
-- **Traceability**: Setiap baris di git diff harus dapat dipertanggungjawabkan langsung ke tugas yang diberikan.
+### 3. Surgical Changes (High Precision)
+- **Touch Only What's Requested**: Do not perform "drive-by refactoring", cosmetic formatting, or comment edits outside the scope of the task.
+- **Match Code Style**: Follow the existing formatting and naming conventions in the codebase being edited.
+- **Clean Up Your Own Mess**: Remove imports, variables, or functions that become unused (*orphaned*) due to your changes. Do not remove pre-existing dead code unless explicitly asked.
+- **Traceability**: Every line in the git diff must be directly traceable to the assigned task.
 
 ---
 
 ### 4. Goal-Driven Execution
-- **Verifiable Milestones**: Ubah instruksi umum menjadi target yang terukur dan dapat diverifikasi:
-  - *"Perbaiki bug"* $\rightarrow$ Reproduksi bug terlebih dahulu (via unit test / curl / reproduction script) $\rightarrow$ pastikan gagal $\rightarrow$ terapkan fix $\rightarrow$ verifikasi berhasil.
-  - *"Tambahkan fitur X"* $\rightarrow$ Definisikan kriteria sukses $\rightarrow$ implementasi $\rightarrow$ jalankan test/analisis statik.
-- **Check Before Done**: Selalu jalankan uji verifikasi (analisis statik, type checking, linter, atau build) sebelum menyatakan pekerjaan selesai.
+- **Verifiable Milestones**: Turn vague instructions into measurable, verifiable targets:
+  - *"Fix the bug"* $\rightarrow$ Reproduce the bug first (via unit test / curl / reproduction script) $\rightarrow$ confirm it fails $\rightarrow$ apply the fix $\rightarrow$ verify it passes.
+  - *"Add feature X"* $\rightarrow$ Define success criteria $\rightarrow$ implement $\rightarrow$ run tests/static analysis.
+- **Check Before Done**: Always run verification checks (static analysis, type checking, linter, or build) before declaring a task complete.

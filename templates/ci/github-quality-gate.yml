@@ -1,6 +1,6 @@
 # GitHub Actions: Universal Anti-Slop & Quality Gate
-# Salin file ini ke: .github/workflows/quality-gate.yml
-# Otomatis mendeteksi stack proyek dan menjalankan static analysis, lint, & test.
+# Copy this file to: .github/workflows/quality-gate.yml
+# Automatically detects the project stack and runs static analysis, lint, and tests.
 
 name: Quality Gate (Anti-Slop)
 
@@ -47,7 +47,7 @@ jobs:
           HEAD_SHA="${{ github.event.pull_request.head.sha }}"
 
           if git diff "$BASE_SHA..$HEAD_SHA" | grep -E "BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY" > /dev/null; then
-            echo "❌ ERROR: Private key terdeteksi dalam PR diff!"
+            echo "❌ ERROR: Private key detected in PR diff!"
             exit 1
           fi
 
@@ -60,21 +60,21 @@ jobs:
 
               if ! [[ "$file" =~ (^|/)(test|tests|__tests__|spec)/|_test\.(go|dart|py)$|\.(test|spec)\.(js|jsx|ts|tsx)$ ]]; then
                 if echo "$ADDED" | grep -E "TODO:[[:space:]]*implement|FIXME:[[:space:]]*dummy|throw[[:space:]]+UnimplementedError|raise[[:space:]]+NotImplementedError" > /dev/null; then
-                  echo "❌ ERROR [Anti-Slop]: Placeholder belum selesai ditemukan di $file"
+                  echo "❌ ERROR [Anti-Slop]: Unfinished placeholder found in $file"
                   exit 1
                 fi
               fi
 
               if [[ "$file" =~ \.php$ ]] && echo "$ADDED" | grep -E "^\+[[:space:]]*(dd\(|var_dump\(|print_r\()" > /dev/null; then
-                echo "❌ ERROR: Fungsi debug PHP (dd/var_dump/print_r) ditemukan di $file"
+                echo "❌ ERROR: PHP debug function (dd/var_dump/print_r) found in $file"
                 exit 1
               fi
               if [[ "$file" =~ \.(js|jsx|ts|tsx)$ ]] && echo "$ADDED" | grep -E "^\+[[:space:]]*debugger;?" > /dev/null; then
-                echo "❌ ERROR: Statement 'debugger;' ditemukan di $file"
+                echo "❌ ERROR: 'debugger;' statement found in $file"
                 exit 1
               fi
               if [[ "$file" =~ \.py$ ]] && echo "$ADDED" | grep -E "^\+[[:space:]]*(breakpoint\(|import pdb|pdb\.set_trace\()" > /dev/null; then
-                echo "❌ ERROR: Debug breakpoint Python ditemukan di $file"
+                echo "❌ ERROR: Python debug breakpoint found in $file"
                 exit 1
               fi
             done <<< "$CHANGED_CODE"

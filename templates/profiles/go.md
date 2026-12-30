@@ -1,66 +1,66 @@
-# PROFIL SPESIFIK: GO / GOLANG
+# SPECIFIC PROFILE: GO / GOLANG
 
-Panduan arsitektur dan kualitas kode untuk project Go (Golang API & Microservices).
+Architecture and code quality guide for Go projects (Golang API & Microservices).
 
 ---
 
-### 1. Struktur Standar Standard Go Project Layout
-Gunakan struktur modular berbasis dependency flow:
+### 1. Standard Go Project Layout
+Use a modular structure based on dependency flow:
 ```
 cmd/
 └── server/             # Main entry point (main.go, config parsing, dependency wiring)
-internal/               # Kode privat project (tidak boleh diimpor repo luar)
+internal/               # Private project code (cannot be imported by external repos)
 ├── domain/             # Entities, custom domain errors, interfaces (Port)
 ├── handler/ / api/     # HTTP/gRPC handlers, routing, request decoding & validation
-├── service/ / usecase/ # Business logic core
+├── service/ / usecase/ # Core business logic
 └── repository/         # Database access (SQL, GORM, sqlx, pgx, Redis)
-pkg/                    # Paket utility reusable yang aman dibagikan ke luar (opsional)
+pkg/                    # Reusable utility packages safe to share externally (optional)
 ```
 
-- **Aturan Dependensi**:
-  - `domain` tidak boleh memiliki dependensi ke external libraries (ORM/framework).
-  - Handler memanggil Service via interface.
-  - Service memanggil Repository via interface (Dependency Inversion).
+- **Dependency Rules**:
+  - `domain` must not have dependencies on external libraries (ORMs/frameworks).
+  - Handlers call Services via interfaces.
+  - Services call Repositories via interfaces (Dependency Inversion).
 
 ---
 
 ### 2. Error Handling & Context Propagation
-- **Never Ignore Errors**: Dilarang mengabaikan error dengan `_ = func()`. Selalu tangani error secara eksplisit:
+- **Never Ignore Errors**: Do not ignore errors with `_ = func()`. Always handle errors explicitly:
   ```go
   if err != nil {
       return fmt.Errorf("failed to process order %s: %w", orderID, err)
   }
   ```
-- **Error Wrapping**: Gunakan `%w` dengan `fmt.Errorf` untuk error wrapping agar dapat diinspeksi dengan `errors.Is()` atau `errors.As()`.
-- **Context Wajib Dioper**: Parameter pertama pada semua fungsi I/O, database, HTTP client, dan business service wajib `ctx context.Context`.
-- Jangan menyimpan `context.Context` di dalam struct.
+- **Error Wrapping**: Use `%w` with `fmt.Errorf` for error wrapping so errors can be inspected with `errors.Is()` or `errors.As()`.
+- **Context Must Be Propagated**: The first parameter of all I/O, database, HTTP client, and business service functions must be `ctx context.Context`.
+- Do not store `context.Context` inside a struct.
 
 ---
 
 ### 3. Database Safety & Transactions
-- **Explicit Transactions**: Operasi multi-write wajib menggunakan database transaction dengan pola `defer rollback`:
+- **Explicit Transactions**: Multi-write operations must use database transactions with the `defer rollback` pattern:
   ```go
   tx, err := db.BeginTx(ctx, nil)
   if err != nil {
       return err
   }
-  defer tx.Rollback() // Otomatis no-op jika Commit() berhasil
+  defer tx.Rollback() // Automatically a no-op if Commit() succeeds
 
-  // Eksekusi mutasi...
+  // Execute mutations...
 
   if err := tx.Commit(); err != nil {
       return fmt.Errorf("commit failed: %w", err)
   }
   ```
-- Gunakan parameterized query (`$1`, `$2` atau `?`). Dilarang string concatenation ke dalam query SQL.
+- Use parameterized queries (`$1`, `$2`, or `?`). String concatenation into SQL queries is forbidden.
 
 ---
 
 ### 4. Concurrency & Goroutine Safety
-- Jangan pernah menjalankan goroutine liar (*untracked goroutines*) tanpa lifecycle management:
-  - Gunakan `sync.WaitGroup` atau `golang.org/x/sync/errgroup` untuk mengontrol siklus hidup goroutine.
-  - Cegah data race pada shared memory dengan `sync.Mutex` atau channel komunikasi.
-  - Tangani panic di dalam goroutine latar belakang (`defer func() { if r := recover(); r != nil { ... } }`).
+- Never launch untracked goroutines (*untracked goroutines*) without lifecycle management:
+  - Use `sync.WaitGroup` or `golang.org/x/sync/errgroup` to control goroutine lifecycles.
+  - Prevent data races on shared memory with `sync.Mutex` or channel communication.
+  - Recover from panics inside background goroutines (`defer func() { if r := recover(); r != nil { ... } }`).
 
 ---
 
@@ -69,7 +69,7 @@ pkg/                    # Paket utility reusable yang aman dibagikan ke luar (op
 # 1. Vet & Static Analysis
 go vet ./...
 
-# 2. Linter (jika golangci-lint terpasang)
+# 2. Linter (if golangci-lint is installed)
 golangci-lint run || true
 
 # 3. Race condition detection & unit tests
